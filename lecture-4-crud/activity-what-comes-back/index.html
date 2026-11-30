@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Comes Back? · Full-Stack CRUD</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --paper:#f4f6f9; --grid:#dce3ee; --ink:#1b2230; --muted:#5b6577; --blue:#2552c9; --green:#13795b; --red:#c8372d; --sticky:#ffe76a; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; color: var(--ink); display: grid; grid-template-rows: auto auto 1fr auto;
+    background: var(--paper) linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 40px 40px,
+                linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 40px 40px; }
+  header { padding: 20px 36px 0; display: flex; justify-content: space-between; align-items: baseline; gap: 20px; }
+  h1 { font: 800 40px 'Bricolage Grotesque', sans-serif; margin: 0; letter-spacing: -0.02em; }
+  .count { font: 700 20px 'JetBrains Mono', monospace; color: var(--muted); }
+  .bank { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 36px 0; }
+  .bank button { font: 700 20px 'JetBrains Mono', monospace; background: #fff; border: 2px solid var(--ink); border-radius: 6px; padding: 8px 18px; cursor: pointer; color: var(--ink); }
+  .bank button.hit { background: var(--green); border-color: var(--green); color: #fff; }
+  .bank button.miss { background: var(--red); border-color: var(--red); color: #fff; }
+  .bank .legend { align-self: center; font-size: 16px; color: var(--muted); margin-left: 8px; }
+  .stagearea { display: grid; place-items: center; padding: 20px 36px; }
+  .card { width: min(1100px, 100%); background: var(--sticky); padding: 48px 56px; transform: rotate(-1deg);
+    box-shadow: 0 18px 30px -12px rgb(27 34 48 / 0.35); }
+  .who { font: 700 18px 'JetBrains Mono', monospace; margin-bottom: 14px; }
+  .q { font: 700 clamp(26px, 3.2vw, 44px)/1.2 'Bricolage Grotesque', sans-serif; letter-spacing: -0.01em; }
+  .q small { display: block; font: 400 clamp(20px, 2vw, 28px)/1.45 'Atkinson Hyperlegible', sans-serif; margin-top: 18px; }
+  code { font: 600 .9em 'JetBrains Mono', monospace; font-variant-ligatures: none; }
+  .a { margin-top: 30px; background: #fff; border-left: 10px solid var(--green); padding: 18px 24px; font-size: clamp(20px, 2vw, 28px); line-height: 1.4; display: none; }
+  .a b { display: block; font: 800 clamp(28px, 3vw, 42px) 'Bricolage Grotesque', sans-serif; color: var(--green); }
+  .card.revealed .a { display: block; }
+  footer { padding: 0 36px 18px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font: 500 14px 'JetBrains Mono'; color: var(--muted); }
+  footer button { font: 700 16px 'Atkinson Hyperlegible'; padding: 10px 18px; border-radius: 8px; border: 2px solid var(--ink); background: #fff; cursor: pointer; }
+  footer button.go { background: var(--blue); color: #fff; border-color: var(--blue); }
+  button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>What comes back?</h1>
+  <span class="count" id="count"></span>
+</header>
+<div class="bank" id="bank">
+  <!-- One button per possible answer. A card's answer must match a button's text exactly. -->
+  <button type="button">200 [ ]</button><button type="button">200 [ tasks ]</button><button type="button">200 { task }</button><button type="button">201 { task }</button><button type="button">200 "… deleted"</button><button type="button">400</button><button type="button">401</button><button type="button">500</button>
+  <span class="legend">Maria = user 1, owns task 1 "Buy milk" and task 2 "Walk the dog" · Sam = user 2, just signed up · { task } = {"id", "title", "user"} · every URL starts /api/v1/</span>
+</div>
+<div class="stagearea">
+  <div class="card" id="card">
+    <div class="who">A request reaches Django… · status + body in chat on "go"</div>
+    <div class="q" id="q"></div>
+    <div class="a" id="a"></div>
+  </div>
+</div>
+<footer>
+  <button id="prev">← Back</button><button class="go" id="reveal">Reveal (space)</button><button id="next">Next →</button>
+  <span>← → to move · space to reveal · first 6 cards are the core set · last card is a bonus</span>
+</footer>
+<script>
+  // [request, answer, why]  (every answer checked on the running stack)
+  const Q = [
+    [
+        "Maria refreshes <code>/home</code>. The loader sends <code>GET tasks/</code> with her token.",
+        "200 [ tasks ]",
+        "<code>AllTasks.get</code> returns <code>request.user.tasks.all()</code>: <code>[{\"id\":1,\"title\":\"Buy milk\",\"user\":1}, {\"id\":2, …}]</code>. <code>getTasks</code> sees 200 and returns the list."
+    ],
+    [
+        "Maria types \"Feed the cat\" and clicks Create: <code>POST tasks/</code>, body <code>{\"title\":\"Feed the cat\"}</code>.",
+        "201 { task }",
+        "201 Created, with the saved task and its new id: <code>{\"id\":…,\"title\":\"Feed the cat\",\"user\":1}</code>. <code>createTask</code> checks for 201, then <code>addTask</code> adds it. No refetch."
+    ],
+    [
+        "Maria edits task 1: <code>PUT tasks/1/</code>, body <code>{\"id\":1,\"title\":\"Buy oat milk\"}</code>.",
+        "200 { task }",
+        "<code>{\"id\":1,\"title\":\"Buy oat milk\",\"user\":1}</code>. <code>updateTask</code> checks 200 and returns it; the prop swaps it into the list with <code>map</code>."
+    ],
+    [
+        "Maria clicks Delete on \"Walk the dog\": <code>DELETE tasks/2/</code>.",
+        "200 \"… deleted\"",
+        "Our view returns <code>Response(return_string)</code>: status 200, body <code>\"Walk the dog has been deleted\"</code>. That's the alert. Not 204, so <code>=== 200</code> is the right check."
+    ],
+    [
+        "Maria clicks Create with the box empty: <code>POST tasks/</code>, body <code>{\"title\":\"\"}</code>.",
+        "400",
+        "Body: <code>{\"title\":[\"This field may not be blank.\"]}</code>. The alert shows <code>[object Object]</code>; the real message is in Network → Response. The list doesn't change."
+    ],
+    [
+        "Sam just signed up. His <code>/home</code> loads: <code>GET tasks/</code> with <b>Sam's</b> token. Maria has 2 tasks.",
+        "200 [ ]",
+        "<code>request.user</code> is Sam, and Sam has no tasks. Django never looks at Maria's rows. Empty is not an error: it's 200."
+    ],
+    [
+        "Sam types Maria's task URL: <code>GET tasks/1/</code> with Sam's token.",
+        "500",
+        "<code>request.user.tasks.get(id=1)</code> only searches Sam's tasks, finds nothing, and raises <b>DoesNotExist</b>. Nobody catches it, so 500 (not 404). It never shows Maria's task."
+    ],
+    [
+        "Someone calls <code>GET tasks/</code> with <b>no</b> Authorization header.",
+        "401",
+        "<code>UserView</code> needs a token (<code>IsAuthenticated</code>): <code>{\"detail\":\"Authentication credentials were not provided.\"}</code>. Same after logout: the old token was deleted."
+    ],
+    [
+        "Sam tries a trick: <code>POST tasks/</code> with body <code>{\"title\":\"Sam task\",\"user\":1}</code>.",
+        "201 { task }",
+        "It works, but <code>\"user\"</code> comes back as <b>2</b> (Sam). The view overwrites it: <code>data['user'] = request.user.id</code>. The token decides the owner, not the body."
+    ],
+    [
+        "Bonus: Maria has two tabs open. She deletes \"Walk the dog\" in tab 1, then clicks Delete on it again in tab 2: <code>DELETE tasks/2/</code>.",
+        "500",
+        "Task 2 is already gone: <code>.get(id=2)</code> raises DoesNotExist. <code>deleteTask</code> returns false (not 200), so <code>rmTask</code> doesn't run. Refresh tab 2 to see the truth."
+    ]
+  ]
+  let i = 0
+  const $ = (s) => document.querySelector(s)
+  const btns = [...document.querySelectorAll('#bank button')]
+  function draw() {
+    $('#card').classList.remove('revealed')
+    $('#q').innerHTML = Q[i][0]
+    $('#a').innerHTML = `<b>${Q[i][1]}</b>${Q[i][2]}`
+    $('#count').textContent = `${i + 1} / ${Q.length}`
+    btns.forEach((s) => s.className = '')
+  }
+  function reveal(picked) {
+    $('#card').classList.add('revealed')
+    btns.forEach((s) => s.className = s.textContent === Q[i][1] ? 'hit' : (s.textContent === picked ? 'miss' : ''))
+  }
+  btns.forEach((b) => b.onclick = () => reveal(b.textContent))
+  const go = (n) => { i = Math.min(Math.max(n, 0), Q.length - 1); draw() }
+  $('#prev').onclick = () => go(i - 1); $('#next').onclick = () => go(i + 1); $('#reveal').onclick = () => reveal()
+  addEventListener('keydown', (e) => {
+    if (e.key === ' ') { e.preventDefault(); reveal() }
+    if (e.key === 'ArrowRight') go(i + 1)
+    if (e.key === 'ArrowLeft') go(i - 1)
+  })
+  draw()
+</script>
+</body>
+</html>

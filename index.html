@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Full-Stack</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+  :root { --paper:#f4f6f9; --grid:#dce3ee; --ink:#1b2230; --muted:#5b6577; --blue:#2552c9; --green:#13795b; --sticky:#ffe76a; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; color: var(--ink); font-size: 18px; line-height: 1.5;
+    background: var(--paper) linear-gradient(var(--grid) 1px, transparent 1px) -1px -1px / 40px 40px,
+                linear-gradient(90deg, var(--grid) 1px, transparent 1px) -1px -1px / 40px 40px; }
+  main { max-width: 1120px; margin: 0 auto; padding: 64px 28px 80px; }
+  h1 { font: 800 clamp(44px, 7vw, 80px)/0.95 'Bricolage Grotesque', sans-serif; letter-spacing: -0.03em; margin: 0 0 16px; }
+  .lede { max-width: 60ch; color: var(--muted); font-size: 20px; margin: 0 0 48px; }
+  .lectures { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 32px; }
+  section { background: #fff; border: 2px solid var(--ink); border-radius: 4px; padding: 28px; }
+  .date { display: inline-block; font: 700 17px 'Atkinson Hyperlegible', sans-serif; background: var(--ink); color: #fff; padding: 4px 12px; border-radius: 3px; margin: 0 0 14px; }
+  .num { font: 800 64px/1 'Bricolage Grotesque', sans-serif; color: var(--blue); }
+  h2 { font: 800 30px/1.1 'Bricolage Grotesque', sans-serif; margin: 8px 0 6px; letter-spacing: -0.01em; }
+  section > p { margin: 0 0 22px; color: var(--muted); }
+  a.slides { display: block; background: var(--sticky); color: var(--ink); text-decoration: none; padding: 20px 22px; margin-bottom: 18px;
+    transform: rotate(-0.8deg); box-shadow: 0 10px 18px -10px rgb(27 34 48 / 0.45); transition: transform .15s; }
+  a.slides:hover, a.slides:focus-visible { transform: rotate(0deg) translateY(-2px); }
+  a.slides b { display: block; font: 800 26px 'Bricolage Grotesque', sans-serif; }
+  ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  ol a { display: block; padding: 14px 16px; border: 2px solid var(--grid); border-radius: 4px; color: var(--ink); text-decoration: none; }
+  ol a:hover, ol a:focus-visible { border-color: var(--blue); }
+  ol a b { color: var(--blue); }
+  ol a span { display: block; color: var(--muted); font-size: 16px; }
+  h3 { font: 800 26px 'Bricolage Grotesque', sans-serif; margin: 56px 0 14px; }
+  .kit { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+  .kit a { background: #fff; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 14px; }
+  .gallery figure { margin: 0; background: #fff; border: 2px solid var(--grid); border-radius: 4px; padding: 8px; }
+  .gallery img { width: 100%; aspect-ratio: 16/10; object-fit: cover; object-position: top; display: block; }
+  .gallery figcaption { font-size: 15px; padding: 6px 2px 0; display: flex; justify-content: space-between; gap: 8px; }
+  .gallery figcaption a { color: var(--blue); }
+  .install { margin-bottom: 20px; }
+  .install h4 { font: 800 21px 'Bricolage Grotesque', sans-serif; margin: 28px 0 6px; }
+  .install h4:first-child { margin-top: 0; }
+  .install .steps { display: block; list-style: decimal; padding-left: 1.4em; margin: 0 0 14px; }
+  .install .steps li::marker { font-weight: 700; color: var(--blue); } .install .steps li { margin-bottom: 12px; }
+  .os { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+  .os h5 { font: 700 17px 'Bricolage Grotesque', sans-serif; margin: 6px 0 4px; }
+  @media (max-width: 760px) { .os { grid-template-columns: 1fr; } }
+  .install code { font-size: 0.9em; background: #e8ecf3; padding: 1px 5px; border-radius: 3px; }
+  .cmdwrap { position: relative; margin: 8px 0 6px; }
+  pre.cmd { background: var(--ink); color: #fff; padding: 16px 18px; padding-right: 90px; border-radius: 4px; overflow-x: auto; margin: 0; font-size: 15px; }
+  pre.cmd code { background: none; padding: 0; }
+  .copy { position: absolute; top: 10px; right: 10px; font: 700 14px 'Atkinson Hyperlegible'; padding: 6px 12px; border-radius: 4px; border: 0; background: var(--sticky); color: var(--ink); cursor: pointer; }
+  .fail { margin: 0 0 8px; padding: 14px 18px; background: var(--sticky); transform: rotate(-0.4deg); }
+  .install .steps a, details a { display: inline; padding: 0; border: 0; color: var(--blue); text-decoration: underline; }
+  details { margin: 6px 0 14px; }
+  summary { cursor: pointer; font-weight: 700; color: var(--blue); }
+  footer { margin-top: 56px; color: var(--muted); font-size: 16px; }
+  a:focus-visible, summary:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { a.slides { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <p class="date">📅 Thursday, December 3 &amp; Friday, December 4, 2026</p>
+  <h1>Full-Stack</h1>
+  <p class="lede">Put the whole Task Manager in Docker Compose: Postgres, Django on Gunicorn, and the React build behind Nginx, all started with one command. Then connect them: sign up, log in, stay logged in after a refresh, and create, edit and delete your own tasks. Bring your Project Layout code (or clone it below). Everything opens in a new tab, so this page stays open.</p>
+
+  <h3 style="margin-top:0">Before Lecture 1: your starting code</h3>
+  <section class="install">
+    <p>Lecture 1 starts from the <b>Project Layout</b> template (client, server, db). Made it already? Use yours. If not, or if it doesn't run, clone the class copy:</p>
+    <div class="cmdwrap"><pre class="cmd"><code>git clone -b start https://github.com/kabeier/intro-full-stack-code.git task-manager
+cd task-manager</code></pre><button type="button" class="copy">Copy</button></div>
+    <p>Behind? Every lecture's finished code is a branch: <code>lecture-1-compose-back-end</code>, <code>lecture-2-compose-full-stack</code>, <code>lecture-3-authentication</code>, <code>lecture-4-crud</code>. Swap the branch name after <code>-b</code>. The <a href="https://github.com/kabeier/intro-full-stack-code#readme" target="_blank" rel="noopener">repo's README</a> lists how to run each one and every place it differs from the curriculum.</p>
+    <p class="fail"><b>If this breaks:</b> "port is already allocated" when you start Compose = something else uses 5433, 8000 or 80. Stop it (<code>docker ps</code> shows what), then run <code>docker compose up -d</code> again.</p>
+  </section>
+
+  <div class="lectures">
+    <section>
+      <p class="date">📅 Thu Dec 3 · Lecture 1</p>
+      <div class="num">1</div>
+      <h2>Intro to Docker Compose</h2>
+      <p>One file runs Postgres and Django together. Gunicorn instead of runserver, host vs container ports, secrets in .env, and migrations inside the container.</p>
+      <a class="slides" href="lecture-1-compose-back-end/slides.html" target="_blank" rel="noopener"><b>Open the slides</b>Arrow keys to move, F for fullscreen</a>
+      <ol>
+        <li><a href="lecture-1-compose-back-end/terminal-lab/" target="_blank" rel="noopener"><b>Lab 1</b><span>Every command and file from the lecture with Copy buttons, what you should see, and a "when something breaks" table.</span></a></li>
+        <li><a href="lecture-1-compose-back-end/activity-host-or-container/" target="_blank" rel="noopener"><b>Activity: Host or container?</b><span>Maria and Sam connect to the app and the database. Which hostname and port works from where?</span></a></li>
+        <li><a href="https://github.com/kabeier/intro-full-stack-code/tree/lecture-1-compose-back-end" target="_blank" rel="noopener"><b>The code at the end</b><span>Branch <code>lecture-1-compose-back-end</code> of the class code repo.</span></a></li>
+        <li><a href="https://codeplatoon.github.io/se-curriculum/phase-II/06-Full-Stack/1-docker-compose/1-back-end/" target="_blank" rel="noopener"><b>Curriculum page</b><span>This lesson on the Code Platoon curriculum site</span></a></li>
+      </ol>
+    </section>
+    <section>
+      <p class="date">📅 Thu Dec 3 · Lecture 2</p>
+      <div class="num">2</div>
+      <h2>Docker Compose full stack</h2>
+      <p>Build React into dist/, serve it with Nginx, and let Nginx send /api/ to Django. One address for the whole app, and npm run watcher while you work.</p>
+      <a class="slides" href="lecture-2-compose-full-stack/slides.html" target="_blank" rel="noopener"><b>Open the slides</b>Arrow keys to move, F for fullscreen</a>
+      <ol>
+        <li><a href="lecture-2-compose-full-stack/terminal-lab/" target="_blank" rel="noopener"><b>Lab 2</b><span>Nginx config, the two-stage Dockerfile and the Compose service, with Copy buttons and expected output.</span></a></li>
+        <li><a href="lecture-2-compose-full-stack/activity-who-answers/" target="_blank" rel="noopener"><b>Activity: Who answers?</b><span>A URL typed in the browser. Does Nginx hand out a file, send it to Django, or fail?</span></a></li>
+        <li><a href="https://github.com/kabeier/intro-full-stack-code/tree/lecture-2-compose-full-stack" target="_blank" rel="noopener"><b>The code at the end</b><span>Branch <code>lecture-2-compose-full-stack</code> of the class code repo.</span></a></li>
+        <li><a href="https://codeplatoon.github.io/se-curriculum/phase-II/06-Full-Stack/1-docker-compose/2-full-stack/" target="_blank" rel="noopener"><b>Curriculum page</b><span>This lesson on the Code Platoon curriculum site</span></a></li>
+      </ol>
+    </section>
+    <section>
+      <p class="date">📅 Fri Dec 4 · Lecture 3</p>
+      <div class="num">3</div>
+      <h2>Full-stack authentication</h2>
+      <p>React talks to Django: an axios instance, sign up and log in with a token, a loader that keeps you logged in after a refresh, log out, and where each page sends you.</p>
+      <a class="slides" href="lecture-3-authentication/slides.html" target="_blank" rel="noopener"><b>Open the slides</b>Arrow keys to move, F for fullscreen</a>
+      <ol>
+        <li><a href="lecture-3-authentication/terminal-lab/" target="_blank" rel="noopener"><b>Lab 3</b><span>Each file to edit with a Copy button, and what to check in the browser and DevTools.</span></a></li>
+        <li><a href="lecture-3-authentication/activity-logged-in-or-bounced/" target="_blank" rel="noopener"><b>Activity: Logged in or bounced?</b><span>Maria signs up, refreshes, logs out, types a URL. Which page does she end up on, and which code decided?</span></a></li>
+        <li><a href="https://github.com/kabeier/intro-full-stack-code/tree/lecture-3-authentication" target="_blank" rel="noopener"><b>The code at the end</b><span>Branch <code>lecture-3-authentication</code> of the class code repo.</span></a></li>
+        <li><a href="https://codeplatoon.github.io/se-curriculum/phase-II/06-Full-Stack/2-full-stack-workflow/1-authentication/" target="_blank" rel="noopener"><b>Curriculum page</b><span>This lesson on the Code Platoon curriculum site</span></a></li>
+      </ol>
+    </section>
+    <section>
+      <p class="date">📅 Fri Dec 4 · Lecture 4</p>
+      <div class="num">4</div>
+      <h2>Full-stack CRUD</h2>
+      <p>Read, create, edit and delete tasks from React. A loader fills the page, every button sends one request, and the state changes only after Django says yes.</p>
+      <a class="slides" href="lecture-4-crud/slides.html" target="_blank" rel="noopener"><b>Open the slides</b>Arrow keys to move, F for fullscreen</a>
+      <ol>
+        <li><a href="lecture-4-crud/terminal-lab/" target="_blank" rel="noopener"><b>Lab 4</b><span>The four CRUD functions and the components that call them, with what to check in the Network tab.</span></a></li>
+        <li><a href="lecture-4-crud/activity-what-comes-back/" target="_blank" rel="noopener"><b>Activity: What comes back?</b><span>A request from Maria or Sam. Which status and body does Django send back?</span></a></li>
+        <li><a href="https://github.com/kabeier/intro-full-stack-code/tree/lecture-4-crud" target="_blank" rel="noopener"><b>The code at the end</b><span>Branch <code>lecture-4-crud</code> of the class code repo.</span></a></li>
+        <li><a href="https://codeplatoon.github.io/se-curriculum/phase-II/06-Full-Stack/2-full-stack-workflow/2-crud/" target="_blank" rel="noopener"><b>Curriculum page</b><span>This lesson on the Code Platoon curriculum site</span></a></li>
+      </ol>
+    </section>
+  </div>
+
+  <h3 id="homework">Homework, Thursday: Docker Compose</h3>
+  <section class="install">
+    <p><b>In this order</b> (top to bottom, they get harder): <b>Priority 1</b> Portfolio Projects I, <b>Priority 2</b> Portfolio Projects II, <b>Priority 3</b> Merge Sort. Full text: <a href="https://codeplatoon.github.io/se-curriculum/phase-II/06-Full-Stack/1-docker-compose/assignments/" target="_blank" rel="noopener">Docker Compose assignments</a>.</p>
+
+    <h4>Priority 1 · Portfolio Projects I</h4>
+    <ol class="steps">
+      <li>Go back to the projects you've made and pick the ones you want to deploy as full-stack apps.</li>
+      <li>Give each one the half it's missing: a Front-End or a Back-End. Ideas from the curriculum:
+        <ul>
+          <li><b>PokemonTheme:</b> a Django Back-End with token authentication: save Pokémon, trade cards, or even battle.</li>
+          <li><b>Rick&amp;Morty:</b> a Django Back-End with token authentication: chat, ratings and comments for episodes and characters.</li>
+          <li><b>Django Auth:</b> a dynamic UI for the task manager API, so users can manage their everyday tasks.</li>
+          <li><b>Workout (Full-Stack):</b> record your everyday exercises.</li>
+        </ul></li>
+    </ol>
+
+    <h4>Priority 2 · Portfolio Projects II</h4>
+    <ol class="steps">
+      <li>Put your portfolio projects in a Docker Compose file, like today: a <code>db</code>, a <code>backend</code> and an <code>nginx</code> service. Use the class code as your pattern:
+        <div class="cmdwrap"><pre class="cmd"><code>git clone https://github.com/kabeier/intro-full-stack-code.git class-code</code></pre><button type="button" class="copy">Copy</button></div></li>
+      <li>Start it and check each piece:
+        <div class="cmdwrap"><pre class="cmd"><code>cd client && npm run build && cd ..
+docker compose up -d --build
+docker exec -it django-container python manage.py migrate</code></pre><button type="button" class="copy">Copy</button></div>
+        <p class="fail"><b>If this breaks:</b> <code>localhost</code> shows 500 = <code>client/dist</code> was empty when Nginx started: run <code>npm run build</code>, then <code>docker compose restart nginx</code>. Django says <code>no password supplied</code> = <code>server/.env</code> is missing or not in <code>env_file</code>. More in <a href="lecture-1-compose-back-end/terminal-lab/" target="_blank" rel="noopener">Lab 1</a> and <a href="lecture-2-compose-full-stack/terminal-lab/" target="_blank" rel="noopener">Lab 2</a>.</p></li>
+      <li>Commit, without your secrets:
+        <div class="cmdwrap"><pre class="cmd"><code>git status            # server/.env must NOT be in the list
+git add -A
+git commit -m "Run the project with Docker Compose"
+git push</code></pre><button type="button" class="copy">Copy</button></div>
+        <b>Or ask Claude</b> (in your project folder):
+        <div class="cmdwrap"><pre class="cmd" style="white-space:pre-wrap"><code>Run git status and show me the list of files. Check that no .env file is in it and that .gitignore covers .env. Then suggest a commit message for adding Docker Compose and wait for my approval. After I approve, commit and push.</code></pre><button type="button" class="copy">Copy</button></div>
+        <p class="fail"><b>If this breaks:</b> <code>.env</code> shows in <code>git status</code> = add a line <code>.env</code> to <code>.gitignore</code>. Already committed it? <code>git rm --cached server/.env</code>, then commit.</p></li>
+    </ol>
+
+    <h4>Priority 3 · Merge Sort (Divide &amp; Conquer)</h4>
+    <ol class="steps">
+      <li>Today's DS lecture: <a href="https://github.com/Code-Platoon-Assignments/algos-merge-sort-1024-calories/tree/main" target="_blank" rel="noopener">Assignment: Implement Merge Sort for 1024 Slices</a>. Read its README and follow its steps.</li>
+    </ol>
+  </section>
+
+  <h3>Homework, Friday: Full-Stack Workflow</h3>
+  <section class="install">
+    <p><b>In this order:</b> <b>Priority 1</b> Portfolio Projects III, <b>Priority 2</b> Portfolio Projects IV. Full text: <a href="https://codeplatoon.github.io/se-curriculum/phase-II/06-Full-Stack/2-full-stack-workflow/assignments/" target="_blank" rel="noopener">Full-Stack Workflow assignments</a>.</p>
+    <h4>Priority 1 · Portfolio Projects III</h4>
+    <ol class="steps">
+      <li>Now that your full-stack apps run in Docker Compose, add the <b>authentication workflow</b>: sign up, log in, stay logged in after a refresh, log out. <a href="lecture-3-authentication/terminal-lab/" target="_blank" rel="noopener">Lab 3</a> has every piece in order.</li>
+    </ol>
+    <h4>Priority 2 · Portfolio Projects IV</h4>
+    <ol class="steps">
+      <li>Build each project's <b>CRUD</b>: every action the user takes changes the Back-End first, then the Front-End shows it. <a href="lecture-4-crud/terminal-lab/" target="_blank" rel="noopener">Lab 4</a> has the pattern.</li>
+    </ol>
+  </section>
+
+  <ol class="kit">
+    <li><a href="https://github.com/kabeier/intro-full-stack-code" target="_blank" rel="noopener"><b>Class code repo</b><span>One branch per lecture, and a README that lists every difference from the curriculum.</span></a></li>
+    <li><a href="https://codeplatoon.github.io/se-curriculum/phase-II/06-Full-Stack/" target="_blank" rel="noopener"><b>The curriculum</b><span>Full-Stack overview, Project Layout, all four lessons and the assignments.</span></a></li>
+    <li><a href="https://docs.docker.com/reference/compose-file/" target="_blank" rel="noopener"><b>Compose file reference</b><span>Every key you can put in docker-compose.yml.</span></a></li>
+  </ol>
+
+  <h3>Diagrams</h3>
+  <div class="gallery" id="gallery"></div>
+
+  <footer>Want to edit a diagram? Download its .tldr file and drag it onto <a href="https://www.tldraw.com" target="_blank" rel="noopener">tldraw.com</a>. Earlier: <a href="https://kabeier.github.io/intro-react/" target="_blank" rel="noopener">React</a> · <a href="https://kabeier.github.io/intro-docker/" target="_blank" rel="noopener">Docker</a> · <a href="https://kabeier.github.io/cp-lectures/" target="_blank" rel="noopener">All lectures</a>.</footer>
+</main>
+<script>
+  document.querySelectorAll('.copy').forEach((b) => b.onclick = async () => {
+    await navigator.clipboard.writeText(b.previousElementSibling.innerText.trim()); b.textContent = 'Copied'; setTimeout(() => (b.textContent = 'Copy'), 1500)
+  })
+  const DIAGRAMS = [
+    ['DC1-01-compose-network', 'One file, one network'], ['DC1-02-env-flow', 'One .env, two containers'],
+    ['DC2-01-traffic-cop', 'Nginx, the traffic cop'], ['DC2-02-two-stage', 'Build with Node, ship with Nginx'],
+    ['FW3-01-token-trip', 'The token\'s round trip'], ['FW3-02-refresh', 'Refresh: the loader asks first'],
+    ['FW4-01-crud-map', 'One button, one request'],
+  ]
+  document.getElementById('gallery').innerHTML = DIAGRAMS.map(([f, t]) => `
+    <figure><a href="diagrams/${f}.png" target="_blank" rel="noopener"><img src="diagrams/${f}.png" alt="${t}" loading="lazy"></a>
+    <figcaption>${t}<a href="diagrams/${f}.tldr" download>.tldr</a></figcaption></figure>`).join('')
+</script>
+</body>
+</html>

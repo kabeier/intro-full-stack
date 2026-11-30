@@ -1,0 +1,233 @@
+# Live demo runbook: the Task Manager goes full stack
+
+**The story:** students arrive with the Project Layout template (React client, Django server, a Postgres Dockerfile) that doesn't run as one app.
+- **Day 1 · Thu Dec 3:** Lecture 1 puts Postgres + Django (on Gunicorn) in Docker Compose. Lecture 2 adds Nginx, which serves the React build and proxies `/api/`.
+- **Day 2 · Fri Dec 4:** Lecture 3 connects React to Django with token auth. Lecture 4 adds CRUD for each user's own tasks.
+
+## What's in the kit
+
+| Where | What |
+|---|---|
+| `/mnt/storage/CP/new_Lectures/intro-full-stack-demo` | **Your demo folder.** A clone of the class code repo; every step is a tag. `DEMO.md` in it = every command |
+| https://github.com/kabeier/intro-full-stack-code | The class code: one branch per lecture (students catch up here), README lists every "different from the curriculum" fix |
+| each `lecture-N-…/terminal-lab/` | The student follow-along page (Copy buttons, expected output, "when something breaks") |
+| `/mnt/storage/CP/Cohorts/eagle/Notes/Full-Stack - Teacher Guide` | Timings + activity answer keys |
+
+## Typing live vs jumping
+
+You can type every file live (the slides show each one). Fall behind? `git reset --hard <tag>` in the demo folder jumps to the end of that step. It keeps `server/.env`, `client/dist` and `node_modules` (all git-ignored). Every code slide's notes have a red **RUN ON YOUR LAPTOP** box with its tag.
+
+## Setup (once, the night before Day 1)
+
+```bash
+# 1. Your CP portal holds ports 8000, 5433 and 5173: stop it
+docker stop $(docker ps -q --filter name=code-platoon-portal)
+# 2. Leftovers from a dry run (fine if it says "No such container")
+docker rm -f django-container postgres-container nginx-container
+# 3. Pull the images on good Wi-Fi (node:24 is 1.14 GB)
+docker pull python:3.13-trixie && docker pull postgres:15 && docker pull node:24 && docker pull nginx:alpine
+# 4. The demo folder at the start
+cd /mnt/storage/CP/new_Lectures/intro-full-stack-demo
+git fetch code --tags --force
+git reset --hard l1-0-start
+```
+
+## Dry run, then reset
+
+1. Walk `DEMO.md` top to bottom (about 20 minutes with the tags).
+2. Reset:
+   ```bash
+   docker compose down -v
+   git reset --hard l1-0-start
+   rm -f server/.env
+   rm -rf client/dist     # permission denied? docker run --rm -v $PWD/client:/w alpine rm -rf /w/dist
+   ```
+3. Chrome: DevTools → Application → Local Storage → `http://localhost` → right-click → Clear.
+
+## Lecture 1 · Intro to Docker Compose: back end + database (Thu Dec 3)
+
+### Before class
+```bash
+docker stop code-platoon-portal-backend-1 code-platoon-portal-postgres-1   # frees 8000 + 5433
+docker rm -f django-container postgres-container nginx-container           # dry-run leftovers ("No such container" is fine)
+cd /mnt/storage/CP/new_Lectures/intro-full-stack-demo
+git reset --hard l1-0-start
+docker pull python:3.13-trixie && docker pull postgres:15 && docker pull node:24 && docker pull nginx:alpine   # the night before: faster first build
+code .
+```
+- Tabs: deck, Lab 1, `activity-host-or-container/`, VS Code, a terminal with a big font.
+
+### Per slide
+| Slide (~min) | Do | Say |
+|---|---|---|
+| 1 (0) | Press T | "First of two today: back end + database now, front end + Nginx in Lecture 2." |
+| 2 (1) | Point at the 5 long commands, then `docker compose up` | "That's the whole lecture." |
+| 3 (3) | Diagram: network box, name arrow, laptop box, red box | "Inside the network a name is a hostname. Inside a container, localhost is that container." |
+| 4 (5) | Walk the table quickly | "One source of truth." |
+| 5 (6) | Open `task_api/wsgi.py` for 5 seconds | "Official Postgres image; Gunicorn is the WSGI server with workers." |
+| 6 (8) | Type the Dockerfile, or `git reset --hard l1-1-compose`; delete `db/` | "Copy requirements first, so pip is cached." |
+| 7 (11) | Show `docker-compose.yml` | Read both yellow tags neutrally (no `version:`; `cp_user`). |
+| 8 (13) | — | "Left = laptop, right = container. 5433 so it never fights your own Postgres." |
+| 9 (15) | — | `sh -c`, `--bind 0.0.0.0`, `--reload`, the volume. depends_on waits for **start**, not **ready**. |
+| 10 (17) | `docker compose up -d --build` → `ps` → browser test → login curl → `logs -f backend`, Ctrl+C | "200 needs no database. 500: no password supplied. Read the log." |
+| 11 (21) | Activity, 6 min | "Laptop: localhost + LEFT port. Inside: container name + RIGHT port." |
+| 12 (27) | Diagram | "One file, both containers, never on GitHub." |
+| 13 (28) | Type `server/.env` (or `cp server/.env.example server/.env`); add `env_file` ×2 | `git status`: .env must not be listed. |
+| 14 (31) | `git reset --hard l1-2-env` (or type); `docker compose up -d` | Why `import os` (yellow tag). "Host is the container name." |
+| 15 (34) | Login curl → 500 → `docker exec -it django-container bash` → makemigrations → migrate → exit → curl → **404** | "404 is good news." At `l1-2-env` makemigrations says "No changes detected" (files already committed). |
+| 16 (37) | Optional `docker compose down` | "down removes the containers, so the database is empty next time: migrate again. Keep it running for Lecture 2." |
+| 17 (39) | Homework | Same list as Lecture 2's last slide. |
+
+### Time checks
+- **~min 21:** `docker compose up` done. Still building? Start the activity while it builds.
+- **~min 31:** settings done. If not: `git reset --hard l1-2-env && (test -f server/.env || cp server/.env.example server/.env) && docker compose up -d`.
+
+### Things to expect
+- `port is already allocated`: something holds 8000 or 5433. `docker ps`, stop it.
+- `Conflict … container name "/postgres-container" already in use`: `docker rm -f postgres-container django-container`.
+- `127.0.0.1:8000` → **400** (ALLOWED_HOSTS). Use `localhost`.
+- No `import os`: `NameError … Did you forget to import 'os'?`; the container exits, `ps` hides it, `ps -a` shows Exited (3). Fix the file, then `up -d`.
+- Linux: migration files made in the container are root-owned → `sudo chown -R $USER server`.
+- `docker compose down` then `up` = empty database (no named volume): login 500 "relation does not exist" → migrate again.
+- Git Bash on Windows: `winpty docker exec -it …`. PowerShell `curl` takes different flags: use Git Bash or Postman.
+
+## Lecture 2 · Docker Compose full stack: front end + Nginx (Thu Dec 3)
+
+### Before class
+Right after Lecture 1, with its containers still running. On a fresh laptop:
+```bash
+docker ps                       # CP portal containers? stop them (they hold 8000, 5433, 5173)
+cd /mnt/storage/CP/new_Lectures/intro-full-stack-demo
+git reset --hard l1-2-env
+ls server/.env                  # must exist (cp server/.env.example server/.env)
+docker compose up -d --build
+```
+Tabs: deck, Lab 2, `activity-who-answers/`, VS Code on the demo folder, a browser tab for `http://localhost/`.
+
+### Per slide
+| Slide (~min) | Where | Do | Say |
+|---|---|---|---|
+| 1 (0) | deck | Press **T** | "Same project as this morning. Lab 2 has every file." |
+| 2 (1) | VS Code | Open `client/Dockerfile` (node:18, `npm run dev`, 5173) | "This runs the dev server in a box. We replace it today." |
+| 3 (3) | deck | the table | "Production React is a folder of files: dist/." |
+| 4 (5) | terminal | `cd client` → `npm run build` → `ls dist dist/assets` → `cat dist/index.html` → `cd ..` | "Many modules in, 3 files out." |
+| 5 (8) | diagram | traffic cop | "/api/ → Django. Everything else → dist." |
+| 6 (10) | VS Code | `nginx/default.conf` (or `git checkout l2-1-nginx -- nginx/default.conf`) | line-by-line table in the notes |
+| 7 (13) | deck | try_files table | "/home is not a file. A refresh would 404 without the fallback." |
+| 8 (15) | diagram | two-stage | "Node builds, Nginx serves. 1.14 GB vs 69.7 MB." |
+| 9 (16) | VS Code | `git reset --hard l2-1-nginx` (Dockerfile + .dockerignore) | two yellow tags, neutral |
+| 10 (19) | VS Code | `git reset --hard l2-2-compose-nginx`; `ls client/dist` | **"Build first or Nginx gives 500."** |
+| 11 (22) | terminal | `docker compose up -d --build`, `docker compose ps` | "It builds now. Activity while it runs." |
+| 12 (23) | activity | 6:00 countdown; cards 1–6, 10 bonus | "Which line of default.conf decided it?" |
+| 13 (29) | browser | `localhost/`, `localhost/home` + refresh, `localhost/api/v1/test/`; DevTools → Network | "One address. Nothing goes to :8000." |
+| 14 (32) | 2nd terminal | `cd client && npm run watcher`; edit the AuthPage h1; refresh; Ctrl+C; `git checkout src/pages/AuthPage.jsx` | "Save, refresh. No restart." |
+| 15 (35) | deck | ports table | "80 is the only door. 8000 still answers; the browser doesn't need it." |
+| 16 (37) | deck | docs tabs: try_files, proxy_pass | "Nobody memorizes this." |
+| 17 (38) | deck | homework (same as Lecture 1) | "Portfolio Projects II = today, on your own project." |
+
+### Time checks
+- **Not at slide 11 by ~min 24:** paste from the lab page, or `git reset --hard l2-2-compose-nginx`.
+- **Build still running when the activity ends:** do slide 15 first, then slide 13.
+- **Short on time:** docs slide in 20 seconds.
+
+### Things to expect
+- **500 on `localhost/`:** dist didn't exist when Compose started → `cd client && npm run build`, refresh.
+- **Linux `EACCES … client/dist/favicon.svg`:** Docker made dist as root → `sudo rm -rf client/dist` → `npm run build` → `docker compose restart nginx`.
+- **Still 500 after a rebuild:** dist was deleted while Nginx ran → `docker compose restart nginx`.
+- **`SyntaxError … 'styleText'`:** still `FROM node:18`.
+- **400 on `127.0.0.1`:** use `localhost` (ALLOWED_HOSTS).
+- **"Where's Django admin at localhost/admin/?"** Only `/api/` is proxied; `/admin/` gets index.html.
+- **YAML errors:** paste the whole compose file from the lab page; its Copy button keeps the spaces.
+- **Slow first build:** `node:24` is 1.14 GB. The activity covers the wait.
+
+## Lecture 3 · Full-stack authentication (Fri Dec 4, Part 1 of 2)
+
+### Before class
+- CP portal stopped (8000, 5433): `docker stop $(docker ps -q --filter name=code-platoon-portal)`
+- In `intro-full-stack-demo`:
+  ```bash
+  git reset --hard l2-2-compose-nginx
+  docker compose down -v                 # empty DB: maria@example.com must be new
+  (cd client && npm run build)           # dist must exist before up
+  docker compose up -d --build
+  docker exec -it django-container python manage.py migrate
+  cd client && npm run watcher           # 2nd terminal, leave it running
+  ```
+- Chrome on http://localhost, DevTools open. Application → Local Storage → right-click http://localhost → Clear.
+- Tabs: deck, Lab 3, activity page, VS Code on the demo folder. Font big.
+
+### Per slide
+| Slide (~min) | Where | Do | Say |
+|---|---|---|---|
+| 1 (0) | deck | Press T | "Assessment day: hands-on and short. Lab 3 has every file with Copy buttons." |
+| 2 (1) | terminal + browser | `docker compose up -d`; `npm run watcher`; fake login with any email | "You MUST run the watcher. Nginx only serves client/dist." |
+| 3 (3) | VS Code | package.json, pages/, user_app/urls.py | "users/create/ needs a token... remember that." |
+| 4 (5) | VS Code → Console | `git reset --hard l3-1-test-connection`, refresh, expand the logged object | "Same origin, so no CORS. Nginx forwards /api/." |
+| 5 (8) | utilities.jsx | `git reset --hard l3-2-auth`, show the api block | "We add validateStatus: axios throws on 4xx/5xx." |
+| 6 (11) | utilities.jsx | show userAuth | "The token goes two places: localStorage + header." |
+| 7 (13) | diagram | boxes 1-2-3, then the bottom bar | "The token is a key card." |
+| 8 (14) | Console + Application | setItem / getItem / removeItem("hi") | "Survives a refresh. XSS: never store secrets." |
+| 9 (16) | AuthForm.jsx → browser | `git show l2-2-compose-nginx:server/user_app/views.py > server/user_app/views.py`; Create Account → `[object Object]`; Network create/ → 401 | "Why 401? Next slide." |
+| 10 (18) | views.py → browser | `git reset --hard l3-2-auth`; sign up maria@example.com → /home; Application → token; F5 → email gone | "Open view vs authenticated view." |
+| 11 (22) | diagram | left to right | "The loader asks Django 'who is this?' first." |
+| 12 (23) | 3 files → browser | `git reset --hard l3-3-loader`; F5 keeps Welcome; Network users/ → Authorization header | "There's the key card on its way." |
+| 13 (27) | utilities + HomePage | `git reset --hard l3-4-logout`; Log Out → token gone, still /home | "Logged out but still on /home: last step." |
+| 14 (29) | App.jsx → browser | `git reset --hard l3-5-user-flow`; Log Out → /; type /home → /; log in → /home; type / → /home; wrong password → alert, / | "React guards screens, Django guards data." |
+| 15 (32) | activity | 6 cards (+ bonus if time) | "Which URL, and which function decided?" |
+| 16 (38) | docs | DRF TokenAuthentication; Router loader; axios validateStatus | "Nobody memorizes this." |
+| 17 (39) | deck | homework | Same slide as Lecture 4. |
+
+### Time checks
+- Slide 10 not done by ~min 24: skip the F5 demo on slide 10 (slide 12 shows it).
+- Slide 13 not done by ~min 31: activity = the 6 core cards (4 min).
+- A student is stuck: "Copy from Lab 3, or clone the lecture-3-authentication branch after class."
+
+### Things to expect
+- The change doesn't show up → the watcher isn't running (or no `npm run build`).
+- Sign-up → 500 with a long IntegrityError alert → that email already exists. Live: untick the box and log in.
+- `localhost/` → 500 → client/dist missing: `npm run build`, then `docker compose restart nginx`.
+- Port 8000 / 5433 already allocated → the CP portal is still up.
+- Login → 500 "relation user_app_appuser does not exist" → run migrate.
+- Windows students: everything today is in the browser and editor, no curl.
+
+## Lecture 4 · Full-stack CRUD (Fri Dec 4, second lecture)
+
+### Before class
+- CP portal containers stopped (they hold 5433 and 8000).
+- In `intro-full-stack-demo`: `git reset --hard l3-5-user-flow` · `docker compose up -d` · `cd client && npm run watcher` (leave running).
+- Browser at `http://localhost/home`, logged in as **maria@example.com**. Maria has no tasks in the database yet (only the hard-coded "Code some more"). DevTools open on **Network**, filter **Fetch/XHR**.
+- Tabs: deck, Lab 4, `activity-what-comes-back/`, VS Code on the demo folder.
+- Behind at any step: `git reset --hard <tag>`. The watcher rebuilds; refresh.
+
+### Per slide
+| # | Min | Do | Say |
+|---|---|---|---|
+| 1 | 0 | Press T | "This morning Maria got a token; now she uses it for everything." |
+| 2 | 1 | Show "Code some more" in HomePage.jsx; Create "Test" → no Network row; refresh → gone | "Django never heard about it." |
+| 3 | 3 | FW4-01: read one row left to right | "The UI only changes after Django says yes. No refetch." |
+| 4 | 5 | Open task_app/urls.py + views.py | "All five need a token; we already send it." |
+| 5 | 7 | Students: `docker compose up -d`, `npm run watcher`, log in, Network open | "Edit, save, refresh, look at Network." |
+| 6 | 9 | getTasks + loader + useLoaderData (or `git reset --hard l4-1-get`) | the loader runs before HomePage draws |
+| 7 | 12 | Refresh; click the `tasks/` row → Headers (Authorization) → Response `[]` | no loading flash; `[]` is right for a new user |
+| 8 | 15 | createTask + handleSubmit (or `l4-2-create`); create "Buy milk", "Walk the dog"; refresh | 201 + the task with a real id; we add it ourselves |
+| 9 | 18 | updateTask + editTaskHandle (or `l4-3-update`); edit to "Buy oat milk"; refresh | yellow line: `updateTask as editTask`, different from the curriculum |
+| 10 | 21 | Create with an empty box; edit to empty | 400; alert `[object Object]`; real message in Network → Response |
+| 11 | 23 | deleteTask + deleteTaskHandle (or `l4-4-delete`); delete "Walk the dog"; refresh | 200 with a sentence, so the `=== 200` check works |
+| 12 | 26 | Log Out → create sam@example.com → empty list → add a task → back to Maria | "The token decides whose tasks." |
+| 13 | 29 | Activity, 6 min, click the countdown | status + body in chat |
+| 14 | 35 | Walk Browser → Nginx → Gunicorn/Django → Postgres and back | "Real full-stack development." |
+| 15 | 37 | Click the three docs tabs | "Nobody memorizes this." |
+| 16 | 38 | Homework (same as Lecture 3) | P1 auth, P2 CRUD in their portfolio project |
+
+### Time checks
+- Slide 8 (Create) by 15, slide 11 (Delete) by 23, activity by 29.
+- Behind at 23? Talk through slide 12 (no Sam demo) and do cards 1–6 only.
+
+### Things to expect
+- `tasks/` twice in Network right after login: fine.
+- "Nothing changed": the watcher isn't running, or no refresh.
+- Typed the curriculum's TaskDisplay without our import → `editTask is not defined`.
+- Fresh clone → login 500 `relation "user_app_appuser" does not exist` → run `migrate` (Lab step 0).
+- Same email on Create Account → 500 → log in instead.
+- Ids differ from the slides': normal.
+

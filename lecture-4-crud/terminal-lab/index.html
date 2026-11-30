@@ -1,0 +1,433 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 4 · Full-Stack CRUD</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+  :root { --paper:#f4f6f9; --grid:#dce3ee; --ink:#1b2230; --muted:#5b6577; --blue:#2552c9; --green:#13795b; --sticky:#ffe76a; --red:#b3261e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; color: var(--ink); font-size: 18px; line-height: 1.55;
+    background: var(--paper) linear-gradient(var(--grid) 1px, transparent 1px) -1px -1px / 40px 40px,
+                linear-gradient(90deg, var(--grid) 1px, transparent 1px) -1px -1px / 40px 40px; }
+  main { max-width: 900px; margin: 0 auto; padding: 48px 28px 80px; }
+  .back { color: var(--blue); font-weight: 700; }
+  h1 { font: 800 clamp(40px, 6vw, 64px)/0.98 'Bricolage Grotesque', sans-serif; letter-spacing: -0.03em; margin: 18px 0 14px; }
+  .lede { color: var(--muted); font-size: 20px; margin: 0 0 28px; max-width: 62ch; }
+  h2 { font: 800 28px/1.15 'Bricolage Grotesque', sans-serif; margin: 0 0 10px; }
+  h3 { font: 800 21px 'Bricolage Grotesque', sans-serif; margin: 26px 0 6px; }
+  section { background: #fff; border: 2px solid var(--ink); border-radius: 4px; padding: 28px; margin-bottom: 28px; }
+  section > p { margin: 0 0 14px; }
+  .choose { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 32px; }
+  .choose a { display: block; background: #fff; border: 2px solid var(--grid); border-radius: 4px; padding: 16px 18px; color: var(--ink); text-decoration: none; }
+  .choose a:hover, .choose a:focus-visible { border-color: var(--blue); }
+  .choose b { display: block; color: var(--blue); font-size: 20px; }
+  .choose span { color: var(--muted); font-size: 16px; }
+  @media (max-width: 700px) { .choose { grid-template-columns: 1fr; } }
+  ol.steps { padding-left: 1.4em; margin: 0 0 8px; }
+  ol.steps > li { margin-bottom: 14px; }
+  ol.steps > li::marker { font-weight: 700; color: var(--blue); }
+  code { font-size: 0.9em; background: #e8ecf3; padding: 1px 5px; border-radius: 3px; }
+  .cmdwrap { position: relative; margin: 8px 0 6px; }
+  pre.cmd { background: var(--ink); color: #fff; padding: 16px 18px; padding-right: 90px; border-radius: 4px; overflow-x: auto; margin: 0; font-size: 15px; }
+  pre.cmd code { background: none; padding: 0; }
+  pre.json { max-height: 420px; }
+  pre.pic { background: #fff; border: 2px solid var(--grid); border-radius: 4px; padding: 14px 18px; overflow-x: auto; font-size: 15px; margin: 8px 0 14px; }
+  .copy { position: absolute; top: 10px; right: 10px; font: 700 14px 'Atkinson Hyperlegible'; padding: 6px 12px; border-radius: 4px; border: 0; background: var(--sticky); color: var(--ink); cursor: pointer; }
+  .note { margin: 10px 0 0; padding: 14px 18px; background: var(--sticky); transform: rotate(-0.4deg); }
+  .req { border: 2px solid var(--grid); border-radius: 4px; padding: 16px 18px; margin: 14px 0; }
+  .req h3 { margin: 0 0 8px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .method { font: 700 15px 'Atkinson Hyperlegible'; color: #fff; background: var(--blue); padding: 2px 8px; border-radius: 3px; }
+  .method.post { background: var(--green); }
+  .req dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0; }
+  .req dt { font-weight: 700; color: var(--muted); }
+  .req dd { margin: 0; overflow-wrap: anywhere; }
+  .expect { color: var(--green); font-weight: 700; }
+  .bad { color: var(--red); font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; font-size: 16px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  th { font-size: 15px; color: var(--muted); }
+  .dl { display: inline-block; background: var(--sticky); color: var(--ink); font-weight: 700; text-decoration: none; padding: 12px 18px; border-radius: 4px; margin: 4px 0 10px; }
+  details { margin-top: 10px; } summary { cursor: pointer; font-weight: 700; color: var(--blue); }
+  a { color: var(--blue); }
+  a:focus-visible, summary:focus-visible, .copy:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+  pre.see { background: #fff; border: 2px solid var(--grid); border-left: 8px solid var(--green); border-radius: 4px; padding: 12px 16px; overflow-x: auto; font-size: 15px; margin: 6px 0 12px; }
+  pre.see .e { color: var(--red); white-space: pre-wrap; }
+  .label { font-weight: 700; color: var(--green); font-size: 15px; margin-top: 6px; }
+  .os { display: grid; grid-template-columns: 1fr; gap: 0 20px; }
+  .os h4 { margin: 6px 0 2px; font-size: 16px; }
+  @media (max-width: 700px) { .os { grid-template-columns: 1fr; } }
+  section h2 .n { color: var(--blue); }
+  td code { overflow-wrap: anywhere; }
+  .os > div, ol.steps > li { min-width: 0; }
+  @media (max-width: 700px) { table { display: block; overflow-x: auto; } section { padding: 18px; } }
+  .file { font: 700 18px ui-monospace, 'JetBrains Mono', monospace; color: var(--ink); margin: 18px 0 2px; }
+  .diffcur { display: inline-block; background: var(--sticky); font-weight: 700; padding: 2px 8px; border-radius: 3px; font-size: 15px; }
+  pre.cmd, pre.see { white-space: pre; }
+  p code, li code { overflow-wrap: anywhere; }
+  section { min-width: 0; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="../../">← Full-Stack home</a>
+  <h1>Lab 4: full-stack CRUD</h1>
+  <p class="lede">Code along with Lecture 4. Each step: paste the code (Copy buttons), save, <b>refresh</b> the browser, and check the Network tab. Only React files change today. Your ids may differ from the ones shown; that's normal.</p>
+
+  <div class="choose">
+    <a href="#s1"><b>In class</b><span>Steps 1–5 follow the slides. About 20 minutes.</span></a>
+    <a href="#breaks"><b>Something broke?</b><span>Jump to the table at the bottom.</span></a>
+  </div>
+
+  <section id="s0">
+    <h2><span class="n">0 ·</span> Start where Lecture 3 ended</h2>
+    <p>Use your project from this morning. Or clone the <code>lecture-3-authentication</code> branch:</p>
+    <div class="cmdwrap"><pre class="cmd"><code>git clone -b lecture-3-authentication https://github.com/kabeier/intro-full-stack-code.git</code></pre><button type="button" class="copy">Copy</button></div>
+    <p><b>Fresh clone only</b>, once: make the .env, build the React app, start, migrate.</p>
+    <div class="cmdwrap"><pre class="cmd"><code>cd intro-full-stack-code
+cp server/.env.example server/.env
+cd client
+npm install
+npm run build
+cd ..
+docker compose up -d --build
+docker exec -it django-container python manage.py migrate</code></pre><button type="button" class="copy">Copy</button></div>
+    <p><b>Every time</b>: start the stack and the watcher (leave the watcher running in its own terminal).</p>
+    <div class="cmdwrap"><pre class="cmd"><code>docker compose up -d
+cd client
+npm run watcher</code></pre><button type="button" class="copy">Copy</button></div>
+    <p class="label">The watcher prints:</p>
+<pre class="see">vite build --watch
+…
+✓ built in …ms           ← every save rebuilds dist/ (about 0.2 s). Refresh the browser to see it.</pre>
+    <ol class="steps">
+      <li>Open <code>http://localhost/</code> and log in as <b>maria@example.com</b> (or create her). You land on <code>/home</code>.</li>
+      <li>Open <b>DevTools → Network</b> and click the <b>Fetch/XHR</b> filter. Keep it open for the whole lab.</li>
+      <li>The task "Code some more" is typed into <code>HomePage.jsx</code>. Create a task, refresh: it's gone. No <code>tasks/</code> request in Network. That's what we fix.</li>
+    </ol>
+  </section>
+
+  <section id="s1">
+    <h2><span class="n">1 ·</span> Read: GET all tasks with a loader</h2>
+    <p class="file">client/src/utilities.jsx</p><p>Paste at the bottom of the file:</p>
+    <div class="cmdwrap"><pre class="cmd"><code>export const getTasks = async() =&gt; {
+    let response = await api.get(&quot;tasks/&quot;)
+    if (response.status === 200){
+        let tasks = response.data
+        return tasks
+    }
+    alert(response.data)
+    return []
+}</code></pre><button type="button" class="copy">Copy</button></div>
+    <p class="file">client/src/router.jsx</p><p>Import <code>getTasks</code> and add <code>loader: getTasks</code> to the <code>home</code> route. The whole file:</p>
+    <div class="cmdwrap"><pre class="cmd"><code>import { createBrowserRouter } from &#x27;react-router-dom&#x27;
+import AuthPage from &quot;./pages/AuthPage&quot;
+import HomePage from &quot;./pages/HomePage&quot;
+import App from &quot;./App&quot;
+import { userConfirmation, getTasks } from &quot;./utilities&quot;
+
+const router = createBrowserRouter([
+    {
+        path:&quot;/&quot;,
+        element: &lt;App/&gt;,
+        loader: userConfirmation,
+        children:[
+            {
+                index:true,
+                element:&lt;AuthPage/&gt;
+            },
+            {
+                path:&quot;home&quot;,
+                element: &lt;HomePage /&gt;,
+                loader: getTasks
+            }
+        ]
+    }
+])
+
+export default router</code></pre><button type="button" class="copy">Copy</button></div>
+    <p class="file">client/src/pages/HomePage.jsx</p><p>Change two lines. The import:</p>
+    <div class="cmdwrap"><pre class="cmd"><code>import { useOutletContext, useLoaderData } from &quot;react-router-dom&quot;;</code></pre><button type="button" class="copy">Copy</button></div>
+    <p>and the state (replaces the hard-coded "Code some more"):</p>
+    <div class="cmdwrap"><pre class="cmd"><code>const [tasks, setTasks] = useState(useLoaderData())</code></pre><button type="button" class="copy">Copy</button></div>
+    <p class="label">Save, refresh <code>/home</code>. In Network → Fetch/XHR you should see:</p>
+<pre class="see">GET  /api/v1/users/   200   {"token":"…","email":"maria@example.com"}
+GET  /api/v1/tasks/   200   []                  ← a new user has no tasks yet
+GET  /api/v1/test/    200   {"connected": true}</pre>
+    <p>Click the <code>tasks/</code> row → <b>Headers</b>: under Request Headers, <code>Authorization: Token …</code>. The page shows no tasks: "Code some more" is gone for good.</p>
+    <p class="note"><b>Why a loader?</b> React Router runs <code>getTasks</code> and waits <b>before</b> it draws HomePage. The state starts with the real list: no empty list first, no "loading" flash.</p>
+  </section>
+
+  <section id="s2">
+    <h2><span class="n">2 ·</span> Create: POST a new task</h2>
+    <p class="file">client/src/utilities.jsx</p><p>Paste at the bottom:</p>
+    <div class="cmdwrap"><pre class="cmd"><code>export const createTask = async(taskObj) =&gt; {
+    let response = await api.post(&quot;tasks/&quot;, taskObj)
+    if (response.status === 201){
+        return response.data
+    }
+    alert(response.data)
+    return null
+}</code></pre><button type="button" class="copy">Copy</button></div>
+    <p class="file">client/src/components/TaskForm.jsx</p><p>The whole file (new: the import, and an <code>async</code> <code>handleSubmit</code> that calls <code>createTask</code>):</p>
+    <div class="cmdwrap"><pre class="cmd"><code>import { useState } from &#x27;react&#x27;;
+import Form from &#x27;react-bootstrap/Form&#x27;;
+import Button from &#x27;react-bootstrap/esm/Button&#x27;;
+import { createTask } from &#x27;../utilities&#x27;;
+
+function TaskForm({addTask}) {
+    const [taskTitle, setTaskTitle] = useState(&#x27;&#x27;)
+
+    const handleSubmit = async(e) =&gt; {
+        e.preventDefault()
+        let newTask = await createTask({ title: taskTitle })
+        if (newTask){
+            addTask(newTask)
+        }
+        setTaskTitle(&#x27;&#x27;)
+    }
+        
+    return (
+        &lt;&gt;
+            &lt;Form onSubmit={handleSubmit} style={{width:&quot;100%&quot;, display:&quot;flex&quot;, justifyContent:&quot;space-around&quot;}}&gt;
+                &lt;Form.Control
+                    type=&quot;text&quot;
+                    placeholder=&#x27;input a new task title here&#x27;
+                    value={taskTitle}
+                    onChange={(e)=&gt;setTaskTitle(e.target.value)}
+                /&gt;
+                &lt;Button type=&#x27;submit&#x27;&gt;
+                    Create
+                &lt;/Button&gt;
+            &lt;/Form&gt;
+        &lt;/&gt;
+    );
+}
+
+export default TaskForm;</code></pre><button type="button" class="copy">Copy</button></div>
+    <p class="label">Save, refresh. Create "Buy milk", then "Walk the dog". Click the POST row:</p>
+<pre class="see">POST /api/v1/tasks/   201
+Payload   {"title":"Buy milk"}
+Response  {"id":1,"title":"Buy milk","user":1}     ← the id comes from Postgres</pre>
+    <p>Both tasks show. <b>Refresh</b>: they're still there (they're in the database now).</p>
+    <p class="note">No refetch: Django sends back the saved task, and <code>addTask</code> adds it to the list.</p>
+  </section>
+
+  <section id="s3">
+    <h2><span class="n">3 ·</span> Update: PUT the edited title</h2>
+    <p class="file">client/src/utilities.jsx</p><p>Paste at the bottom:</p>
+    <div class="cmdwrap"><pre class="cmd"><code>export const updateTask = async(taskObj) =&gt; {
+    let response = await api.put(`tasks/${taskObj.id}/`, taskObj)
+    if (response.status === 200){
+        return response.data
+    }
+    alert(response.data)
+    return null
+}</code></pre><button type="button" class="copy">Copy</button></div>
+    <p class="file">client/src/components/TaskDisplay.jsx</p><p>The whole file. <span class="diffcur">Different from the curriculum</span> the import line: utilities exports <code>updateTask</code>, but the handler calls <code>editTask</code> and the prop is already named <code>updateTask</code>. So we import it <b>as</b> <code>editTask</code>.</p>
+    <div class="cmdwrap"><pre class="cmd"><code>import Stack from &#x27;react-bootstrap/Stack&#x27;;
+import Form from &#x27;react-bootstrap/Form&#x27;;
+import Button from &#x27;react-bootstrap/Button&#x27;;
+import { useState } from &#x27;react&#x27;;
+// utilities.jsx calls it updateTask, but that name is taken by the prop below,
+// so we import it under the name the handler uses: editTask.
+import { updateTask as editTask } from &#x27;../utilities&#x27;;
+
+const TaskDisplay = ({task, rmTask, updateTask}) =&gt; {
+    
+    const [edit, setEdit] = useState(false)
+    const [editTitle, setEditTitle] = useState(task.title)
+    
+    const editTaskHandle = async() =&gt; {
+        let editedTask = {
+            id: task.id,
+            title: editTitle
+        }
+        editedTask = await editTask(editedTask)
+        if (editedTask){
+            updateTask(editedTask)
+        }
+        setEdit(!edit)
+    }
+
+    return (
+        &lt;&gt;
+            &lt;Stack direction=&quot;horizontal&quot; gap={3} style={{border:&quot;solid black 1vmin&quot;}}&gt;
+            {edit ?
+            &lt;&gt;
+                &lt;Form.Control 
+                    className=&quot;me-auto&quot; 
+                    placeholder={task.title}
+                    value={editTitle}
+                    onChange={(e)=&gt;setEditTitle(e.target.value)}
+                /&gt;
+                &lt;Button variant=&quot;outline-primary&quot; onClick={editTaskHandle}&gt;Submit&lt;/Button&gt;
+                &lt;div className=&quot;vr&quot; /&gt;
+                &lt;Button variant=&quot;outline-secondary&quot; onClick={()=&gt;[setEdit(!edit), setEditTitle(task.title)]}&gt;Cancel&lt;/Button&gt;
+            &lt;/&gt;
+            :
+            &lt;&gt;
+                &lt;div className=&quot;p-2&quot;&gt;{task.title}&lt;/div&gt;
+                &lt;div className=&quot;p-2 ms-auto&quot;&gt;
+                    &lt;Button variant=&#x27;warning&#x27; onClick={()=&gt;setEdit(!edit)}&gt;
+                        Edit
+                    &lt;/Button&gt;
+                &lt;/div&gt;
+                &lt;div className=&quot;vr&quot; /&gt;
+                &lt;div className=&quot;p-2&quot;&gt;
+                    &lt;Button variant=&#x27;danger&#x27; onClick={()=&gt;rmTask(task)}&gt;
+                        Delete
+                    &lt;/Button&gt;
+                &lt;/div&gt;
+            &lt;/&gt;
+        }
+        &lt;/Stack&gt;
+        &lt;/&gt;
+    )
+}
+
+export default TaskDisplay</code></pre><button type="button" class="copy">Copy</button></div>
+    <p class="label">Save, refresh. Edit "Buy milk" → "Buy oat milk" → Submit. Click the PUT row:</p>
+<pre class="see">PUT  /api/v1/tasks/1/   200
+Payload   {"id":1,"title":"Buy oat milk"}
+Response  {"id":1,"title":"Buy oat milk","user":1}</pre>
+    <p>Refresh: "Buy oat milk" stays.</p>
+    <p class="label">Now break it on purpose: click Create with an empty box.</p>
+<pre class="see"><span class="e">alert: [object Object]</span>
+POST /api/v1/tasks/   400
+Response  {"title":["This field may not be blank."]}    ← the real message</pre>
+    <p>The list doesn't change: <code>createTask</code> returned <code>null</code>, so <code>addTask</code> never ran. An empty edit does the same (PUT → 400, the title stays).</p>
+  </section>
+
+  <section id="s4">
+    <h2><span class="n">4 ·</span> Delete: DELETE the task</h2>
+    <p class="file">client/src/utilities.jsx</p><p>Paste at the bottom:</p>
+    <div class="cmdwrap"><pre class="cmd"><code>export const deleteTask = async(taskId) =&gt; {
+    let response = await api.delete(`tasks/${taskId}/`)
+    alert(response.data)
+    return response.status === 200
+}</code></pre><button type="button" class="copy">Copy</button></div>
+    <p class="file">client/src/components/TaskDisplay.jsx</p><p>The whole file (new: <code>deleteTask</code> in the import, <code>deleteTaskHandle</code>, and the Delete button's <code>onClick</code>):</p>
+    <div class="cmdwrap"><pre class="cmd"><code>import Stack from &#x27;react-bootstrap/Stack&#x27;;
+import Form from &#x27;react-bootstrap/Form&#x27;;
+import Button from &#x27;react-bootstrap/Button&#x27;;
+import { useState } from &#x27;react&#x27;;
+// utilities.jsx calls it updateTask, but that name is taken by the prop below,
+// so we import it under the name the handler uses: editTask.
+import { updateTask as editTask, deleteTask } from &#x27;../utilities&#x27;;
+
+const TaskDisplay = ({task, rmTask, updateTask}) =&gt; {
+    
+    const [edit, setEdit] = useState(false)
+    const [editTitle, setEditTitle] = useState(task.title)
+    
+    const editTaskHandle = async() =&gt; {
+        let editedTask = {
+            id: task.id,
+            title: editTitle
+        }
+        editedTask = await editTask(editedTask)
+        if (editedTask){
+            updateTask(editedTask)
+        }
+        setEdit(!edit)
+    }
+
+    const deleteTaskHandle = async() =&gt; {
+        let taskDeleted = await deleteTask(task.id)
+        if (taskDeleted){
+            rmTask(task)
+        }
+    }
+
+    return (
+        &lt;&gt;
+            &lt;Stack direction=&quot;horizontal&quot; gap={3} style={{border:&quot;solid black 1vmin&quot;}}&gt;
+            {edit ?
+            &lt;&gt;
+                &lt;Form.Control 
+                    className=&quot;me-auto&quot; 
+                    placeholder={task.title}
+                    value={editTitle}
+                    onChange={(e)=&gt;setEditTitle(e.target.value)}
+                /&gt;
+                &lt;Button variant=&quot;outline-primary&quot; onClick={editTaskHandle}&gt;Submit&lt;/Button&gt;
+                &lt;div className=&quot;vr&quot; /&gt;
+                &lt;Button variant=&quot;outline-secondary&quot; onClick={()=&gt;[setEdit(!edit), setEditTitle(task.title)]}&gt;Cancel&lt;/Button&gt;
+            &lt;/&gt;
+            :
+            &lt;&gt;
+                &lt;div className=&quot;p-2&quot;&gt;{task.title}&lt;/div&gt;
+                &lt;div className=&quot;p-2 ms-auto&quot;&gt;
+                    &lt;Button variant=&#x27;warning&#x27; onClick={()=&gt;setEdit(!edit)}&gt;
+                        Edit
+                    &lt;/Button&gt;
+                &lt;/div&gt;
+                &lt;div className=&quot;vr&quot; /&gt;
+                &lt;div className=&quot;p-2&quot;&gt;
+                    &lt;Button variant=&#x27;danger&#x27; onClick={deleteTaskHandle}&gt;
+                        Delete
+                    &lt;/Button&gt;
+                &lt;/div&gt;
+            &lt;/&gt;
+        }
+        &lt;/Stack&gt;
+        &lt;/&gt;
+    )
+}
+
+export default TaskDisplay</code></pre><button type="button" class="copy">Copy</button></div>
+    <p class="label">Save, refresh. Delete "Walk the dog":</p>
+<pre class="see">alert: Walk the dog has been deleted
+DELETE /api/v1/tasks/2/   200
+Response  "Walk the dog has been deleted"     ← 200 with a sentence, so the === 200 check works</pre>
+    <p>It's gone. Refresh: still gone.</p>
+  </section>
+
+  <section id="s5">
+    <h2><span class="n">5 ·</span> Only her tasks: try a second user</h2>
+    <ol class="steps">
+      <li>Click <b>Log Out</b>. Create <b>sam@example.com</b>.</li>
+      <li>Sam's list is <b>empty</b>. Network: <code>GET /api/v1/tasks/</code> → <code>200 []</code>, even though Maria has tasks.</li>
+      <li>Create a task as Sam. Log Out, log in as Maria: only Maria's tasks.</li>
+    </ol>
+    <p class="note">Every request carries the logged-in user's token. Django turns it into <code>request.user</code> and only reads <code>request.user.tasks</code>. On POST it sets <code>user</code> itself, whatever the body says.</p>
+  </section>
+
+  <section>
+    <h2>Check: you're done when…</h2>
+    <ol class="steps">
+      <li>A refresh of <code>/home</code> shows a <code>GET /api/v1/tasks/</code> → 200 in Network</li>
+      <li>Create, Edit and Delete each show one request (POST 201, PUT 200, DELETE 200)</li>
+      <li>After a refresh, the list is exactly what you left</li>
+      <li>Sam never sees Maria's tasks</li>
+    </ol>
+    <p>Finished code: the <code>lecture-4-crud</code> branch of the same repo.</p>
+  </section>
+
+  <section id="breaks">
+    <h2>When something breaks</h2>
+    <table>
+      <tr><th>You see</th><th>It means</th><th>Fix</th></tr>
+      <tr><td>You saved, but the page didn't change</td><td>The watcher isn't running, or you didn't refresh</td><td><code>cd client</code>, <code>npm run watcher</code>, then refresh</td></tr>
+      <tr><td>Alert <code>[object Object]</code></td><td>Django said no (400), and <code>alert</code> can't print an object</td><td>Network → click the red row → <b>Response</b>: <code>{"title":["This field may not be blank."]}</code>. Type a title</td></tr>
+      <tr><td>Console: <code>editTask is not defined</code></td><td>TaskDisplay has no <code>editTask</code> import</td><td><code>import { updateTask as editTask } from '../utilities';</code> (step 3)</td></tr>
+      <tr><td><code>http://localhost/</code> → 500</td><td><code>client/dist</code> was empty when Compose started</td><td><code>npm run build</code> in <code>client/</code>, then <code>docker compose restart nginx</code></td></tr>
+      <tr><td>Log in → 500, log says <code>relation "user_app_appuser" does not exist</code></td><td>Fresh database: no tables yet</td><td><code>docker exec -it django-container python manage.py migrate</code></td></tr>
+      <tr><td><code>GET tasks/</code> → 401 <code>{"detail":"Authentication credentials were not provided."}</code></td><td>No token was sent (logged out, or an old token)</td><td>Log in again</td></tr>
+      <tr><td>Create account → 500</td><td>That email already exists</td><td>Tick to log in instead</td></tr>
+      <tr><td><code>port is already allocated</code></td><td>Something else holds port 80, 8000 or 5433</td><td><code>docker ps</code>, stop the other containers, <code>docker compose up -d</code> again</td></tr>
+      <tr><td><code>tasks/</code> shows twice right after logging in</td><td>Navigating to <code>/home</code> runs the loader again</td><td>Nothing to fix</td></tr>
+    </table>
+  </section>
+
+</main>
+<script>
+  document.querySelectorAll('.copy').forEach((b) => b.onclick = async () => {
+    await navigator.clipboard.writeText(b.previousElementSibling.innerText.trim()); b.textContent = 'Copied'; setTimeout(() => (b.textContent = 'Copy'), 1500)
+  })
+</script>
+</body>
+</html>

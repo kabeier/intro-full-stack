@@ -1,0 +1,315 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 1 · Docker Compose: back end + database</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+  :root { --paper:#f4f6f9; --grid:#dce3ee; --ink:#1b2230; --muted:#5b6577; --blue:#2552c9; --green:#13795b; --sticky:#ffe76a; --red:#b3261e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; color: var(--ink); font-size: 18px; line-height: 1.55;
+    background: var(--paper) linear-gradient(var(--grid) 1px, transparent 1px) -1px -1px / 40px 40px,
+                linear-gradient(90deg, var(--grid) 1px, transparent 1px) -1px -1px / 40px 40px; }
+  main { max-width: 900px; margin: 0 auto; padding: 48px 28px 80px; }
+  .back { color: var(--blue); font-weight: 700; }
+  h1 { font: 800 clamp(40px, 6vw, 64px)/0.98 'Bricolage Grotesque', sans-serif; letter-spacing: -0.03em; margin: 18px 0 14px; }
+  .lede { color: var(--muted); font-size: 20px; margin: 0 0 28px; max-width: 62ch; }
+  h2 { font: 800 28px/1.15 'Bricolage Grotesque', sans-serif; margin: 0 0 10px; }
+  h3 { font: 800 21px 'Bricolage Grotesque', sans-serif; margin: 26px 0 6px; }
+  section { background: #fff; border: 2px solid var(--ink); border-radius: 4px; padding: 28px; margin-bottom: 28px; }
+  section > p { margin: 0 0 14px; }
+  .choose { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 32px; }
+  .choose a { display: block; background: #fff; border: 2px solid var(--grid); border-radius: 4px; padding: 16px 18px; color: var(--ink); text-decoration: none; }
+  .choose a:hover, .choose a:focus-visible { border-color: var(--blue); }
+  .choose b { display: block; color: var(--blue); font-size: 20px; }
+  .choose span { color: var(--muted); font-size: 16px; }
+  @media (max-width: 700px) { .choose { grid-template-columns: 1fr; } }
+  ol.steps { padding-left: 1.4em; margin: 0 0 8px; }
+  ol.steps > li { margin-bottom: 14px; }
+  ol.steps > li::marker { font-weight: 700; color: var(--blue); }
+  code { font-size: 0.9em; background: #e8ecf3; padding: 1px 5px; border-radius: 3px; }
+  .cmdwrap { position: relative; margin: 8px 0 6px; }
+  pre.cmd { background: var(--ink); color: #fff; padding: 16px 18px; padding-right: 90px; border-radius: 4px; overflow-x: auto; margin: 0; font-size: 15px; }
+  pre.cmd code { background: none; padding: 0; }
+  .copy { position: absolute; top: 10px; right: 10px; font: 700 14px 'Atkinson Hyperlegible'; padding: 6px 12px; border-radius: 4px; border: 0; background: var(--sticky); color: var(--ink); cursor: pointer; }
+  .note { margin: 10px 0 0; padding: 14px 18px; background: var(--sticky); transform: rotate(-0.4deg); }
+  table { width: 100%; border-collapse: collapse; font-size: 16px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  th { font-size: 15px; color: var(--muted); }
+  a { color: var(--blue); }
+  a:focus-visible, summary:focus-visible, .copy:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+  pre.see { background: #fff; border: 2px solid var(--grid); border-left: 8px solid var(--green); border-radius: 4px; padding: 12px 16px; overflow-x: auto; font-size: 15px; margin: 6px 0 12px; }
+  pre.see .e { color: var(--red); white-space: pre-wrap; }
+  .label { font-weight: 700; color: var(--green); font-size: 15px; margin-top: 6px; }
+  .file { font: 700 19px ui-monospace, monospace; margin: 18px 0 2px; }
+  .diff { display: inline-block; font: 700 14px ui-monospace, monospace; background: var(--sticky); color: var(--ink); padding: 2px 8px; border-radius: 3px; margin-right: 6px; }
+  section h2 .n { color: var(--blue); }
+  td code { overflow-wrap: anywhere; }
+  ol.steps > li { min-width: 0; }
+  @media (max-width: 700px) { table { display: block; overflow-x: auto; } section { padding: 18px; } }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="../../">← Full-Stack home</a>
+  <h1>Lab 1: Docker Compose for the back end + database</h1>
+  <p class="lede">Type along with Lecture 1. Every file and command has a Copy button, and every step shows what you should see. Container IDs, times and your folder name will differ a little; that's normal.</p>
+
+  <div class="choose">
+    <a href="#s1"><b>In class</b><span>Steps 1–6 follow the slides. About 20 minutes of typing.</span></a>
+    <a href="#breaks"><b>Something broke?</b><span>Jump to the table at the bottom.</span></a>
+  </div>
+
+  <section id="s0">
+    <h2><span class="n">0 ·</span> Start from your project</h2>
+    <p>Open the Project Layout project you built before class (it has <code>client/</code>, <code>server/</code> and <code>db/</code>). No project? Clone the starting point:</p>
+    <div class="cmdwrap"><pre class="cmd"><code>git clone -b start https://github.com/kabeier/intro-full-stack-code.git
+cd intro-full-stack-code</code></pre><button type="button" class="copy">Copy</button></div>
+    <ol class="steps">
+      <li><b>Docker Desktop</b> is running (<code>docker version</code> shows a <b>Server</b> section).</li>
+      <li>Ports <b>8000</b> and <b>5433</b> are free. Stop other projects' containers first: <code>docker ps</code> lists what's running.</li>
+      <li>Old containers from the template days? Remove them: <code>docker rm -f django-container postgres-container</code> (fine if it says "No such container").</li>
+    </ol>
+  </section>
+
+  <section id="s1">
+    <h2><span class="n">1 ·</span> Gunicorn, a new server Dockerfile, no db Dockerfile</h2>
+    <p>Add Gunicorn to <code>server/requirements.txt</code>. In your project's virtual environment (inside <code>server/</code>):</p>
+    <div class="cmdwrap"><pre class="cmd"><code>pip install gunicorn
+pip freeze > requirements.txt</code></pre><button type="button" class="copy">Copy</button></div>
+    <p>No virtual environment? Add this one line to <code>server/requirements.txt</code> by hand instead:</p>
+    <div class="cmdwrap"><pre class="cmd"><code>gunicorn==27.0.1</code></pre><button type="button" class="copy">Copy</button></div>
+    <p class="file">server/Dockerfile <span style="font-weight:400;color:var(--muted);font-size:15px">replace the whole file</span></p>
+    <div class="cmdwrap"><pre class="cmd"><code>FROM python:3.13-trixie
+
+WORKDIR /app
+
+RUN pip install --upgrade pip
+
+COPY requirements.txt .
+
+RUN  pip install -r requirements.txt
+
+COPY . .
+
+CMD ["gunicorn", "task_api.wsgi", "--bind", "0.0.0.0:8000"]</code></pre><button type="button" class="copy">Copy</button></div>
+    <p>Then delete the <code>db/</code> folder (its Dockerfile). Postgres comes from the official image in the compose file now.</p>
+    <div class="cmdwrap"><pre class="cmd"><code>rm -r db</code></pre><button type="button" class="copy">Copy</button></div>
+    <p class="note"><b>Why copy <code>requirements.txt</code> first?</b> Docker caches each step. If only your code changes, <code>pip install</code> doesn't run again. Keep only <b>one</b> Dockerfile in <code>server/</code>.</p>
+  </section>
+
+  <section id="s2">
+    <h2><span class="n">2 ·</span> docker-compose.yml</h2>
+    <p>Create it in the <b>project root</b> (next to <code>client/</code> and <code>server/</code>). YAML uses 2 spaces per level, never tabs.</p>
+    <p><span class="diff">Different from the curriculum</span> No <code>version: "3.9"</code> line: Docker Compose v2+ ignores it and warns "the attribute version is obsolete". And the user is <code>cp_user</code>, because the rest of the lesson and <code>settings.py</code> use <code>cp_user</code>.</p>
+    <p class="file">docker-compose.yml</p>
+    <div class="cmdwrap"><pre class="cmd"><code>services:
+  db:
+    image: postgres:15
+    container_name: postgres-container
+    environment:
+      POSTGRES_DB: task_db
+      POSTGRES_USER: cp_user
+      POSTGRES_PASSWORD: password
+    ports:
+      - "5433:5432"
+
+  backend:
+    build: ./server
+    container_name: django-container
+    command: sh -c "gunicorn task_api.wsgi --bind 0.0.0.0:8000 --reload"
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./server:/app
+    depends_on:
+      - db</code></pre><button type="button" class="copy">Copy</button></div>
+    <table>
+      <tr><th>Key</th><th>Means</th></tr>
+      <tr><td><code>image: postgres:15</code></td><td>The official Postgres image. No Dockerfile.</td></tr>
+      <tr><td><code>container_name</code></td><td>A fixed name. Django uses <code>postgres-container</code> as its database HOST.</td></tr>
+      <tr><td><code>environment</code></td><td>On its first start, Postgres creates database <code>task_db</code> and user <code>cp_user</code> with this password.</td></tr>
+      <tr><td><code>"5433:5432"</code></td><td><b>HOST:CONTAINER</b>. Postgres listens on 5432 inside; you reach it on <code>localhost:5433</code>. 5433 avoids a Postgres you may already have on 5432.</td></tr>
+      <tr><td><code>build: ./server</code></td><td>Build the image from <code>server/Dockerfile</code>.</td></tr>
+      <tr><td><code>command: sh -c "…"</code></td><td>Run this line in a shell. It replaces the Dockerfile's <code>CMD</code>.</td></tr>
+      <tr><td><code>--bind 0.0.0.0:8000</code></td><td>Listen on every network interface, so the port mapping can reach Gunicorn.</td></tr>
+      <tr><td><code>--reload</code></td><td>Save a file in <code>server/</code> → Gunicorn restarts by itself (development only).</td></tr>
+      <tr><td><code>./server:/app</code></td><td>The container's <code>/app</code> is your <code>server/</code> folder, live, both ways.</td></tr>
+      <tr><td><code>depends_on: - db</code></td><td>Start the db container first. (It waits for the container to <b>start</b>, not for Postgres to be ready. Fine here: Django connects on the first request that needs the database.)</td></tr>
+    </table>
+  </section>
+
+  <section id="s3">
+    <h2><span class="n">3 ·</span> Start it: docker compose up</h2>
+    <p><code>-d</code> = run in the background. <code>--build</code> = build the image first. The first time takes about a minute.</p>
+    <div class="cmdwrap"><pre class="cmd"><code>docker compose up -d --build</code></pre><button type="button" class="copy">Copy</button></div>
+    <p class="label">The end of the output:</p>
+<pre class="see"> Image intro-full-stack-code-backend Built        ← your folder name goes first
+ Network intro-full-stack-code_default Created     ← Compose made the network
+ Container postgres-container Started
+ Container django-container Started</pre>
+    <div class="cmdwrap"><pre class="cmd"><code>docker compose ps</code></pre><button type="button" class="copy">Copy</button></div>
+<pre class="see">NAME                 IMAGE                           COMMAND                  SERVICE   CREATED         STATUS         PORTS
+django-container     intro-full-stack-code-backend   "sh -c 'gunicorn tas…"   backend   8 seconds ago   Up 7 seconds   0.0.0.0:8000->8000/tcp, [::]:8000->8000/tcp
+postgres-container   postgres:15                     "docker-entrypoint.s…"   db        8 seconds ago   Up 8 seconds   0.0.0.0:5433->5432/tcp, [::]:5433->5432/tcp</pre>
+    <p>Open <a href="http://localhost:8000/api/v1/test/" target="_blank" rel="noopener">http://localhost:8000/api/v1/test/</a> in your browser (use <b>localhost</b>, not 127.0.0.1):</p>
+<pre class="see">{"connected": true}          ← 200. This view never touches the database</pre>
+    <p>Now try to log in (Mac, Linux, Git Bash; on Windows you can use Postman: POST, Body → raw → JSON). This command prints only the status code:</p>
+    <div class="cmdwrap"><pre class="cmd"><code>curl -s -o /dev/null -w "%{http_code}\n" -X POST http://localhost:8000/api/v1/users/login/ -H "Content-Type: application/json" -d '{"email":"maria@example.com","password":"pw"}'</code></pre><button type="button" class="copy">Copy</button></div>
+<pre class="see"><span class="e">500</span></pre>
+    <p>Read the back end's log. <code>logs</code> = a service's output, <code>-f</code> = follow it live. <b>Ctrl+C</b> stops watching (the app keeps running).</p>
+    <div class="cmdwrap"><pre class="cmd"><code>docker compose logs -f backend</code></pre><button type="button" class="copy">Copy</button></div>
+<pre class="see">(timestamps cut)
+django-container  | [INFO] Starting gunicorn 27.0.1
+django-container  | [INFO] Listening at: http://0.0.0.0:8000 (7)
+django-container  | [INFO] Booting worker with pid: 8         ← a Gunicorn worker
+django-container  | [WARNING] Reloader is on. Use in development only!   ← --reload
+django-container  | Internal Server Error: /api/v1/users/login/
+…
+<span class="e">django-container  | psycopg.OperationalError: connection failed: connection to server at "172.16.32.2", port 5432 failed: fe_sendauth: no password supplied</span></pre>
+    <p class="note">Django reached Postgres, but <code>settings.py</code> sends no password. Steps 4 and 5 fix that.</p>
+  </section>
+
+  <section id="s4">
+    <h2><span class="n">4 ·</span> Secrets in server/.env</h2>
+    <p class="file">server/.env <span style="font-weight:400;color:var(--muted);font-size:15px">new file</span></p>
+    <div class="cmdwrap"><pre class="cmd"><code>POSTGRES_DB=task_db
+POSTGRES_USER=cp_user
+POSTGRES_PASSWORD=password</code></pre><button type="button" class="copy">Copy</button></div>
+    <p>Check that <code>.gitignore</code> (project root) has a <code>.env</code> line. The template already does. Then:</p>
+    <div class="cmdwrap"><pre class="cmd"><code>git status</code></pre><button type="button" class="copy">Copy</button></div>
+<pre class="see">server/.env must NOT be in the list</pre>
+    <p class="file">docker-compose.yml <span style="font-weight:400;color:var(--muted);font-size:15px">replace the whole file: <code>env_file</code> on both services, the db's <code>environment:</code> block is gone</span></p>
+    <div class="cmdwrap"><pre class="cmd"><code>services:
+  db:
+    env_file:
+      - ./server/.env
+    image: postgres:15
+    container_name: postgres-container
+    ports:
+      - "5433:5432"
+
+  backend:
+    env_file:
+      - ./server/.env
+    build: ./server
+    container_name: django-container
+    command: sh -c "gunicorn task_api.wsgi --bind 0.0.0.0:8000 --reload"
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./server:/app
+    depends_on:
+      - db</code></pre><button type="button" class="copy">Copy</button></div>
+    <p><code>env_file</code> loads every line of the file into the container's environment. Postgres uses the values to create the database; Django reads the same values to connect.</p>
+  </section>
+
+  <section id="s5">
+    <h2><span class="n">5 ·</span> settings.py reads the environment</h2>
+    <p><span class="diff">Different from the curriculum</span> Add <code>import os</code> at the top of <code>settings.py</code>. Without it: <code>NameError: name 'os' is not defined</code> and the container stops.</p>
+    <p class="file">server/task_api/settings.py <span style="font-weight:400;color:var(--muted);font-size:15px">top of the file</span></p>
+    <div class="cmdwrap"><pre class="cmd"><code>import os
+from pathlib import Path</code></pre><button type="button" class="copy">Copy</button></div>
+    <p class="file">server/task_api/settings.py <span style="font-weight:400;color:var(--muted);font-size:15px">replace DATABASES</span></p>
+    <div class="cmdwrap"><pre class="cmd"><code>DATABASES = {
+    'default': {
+        'ENGINE': 'django.db.backends.postgresql',
+        'NAME': os.environ.get('POSTGRES_DB'),
+        'USER': os.environ.get('POSTGRES_USER'),
+        'PASSWORD': os.environ.get('POSTGRES_PASSWORD'),
+        'HOST': 'postgres-container',
+        'PORT': '5432',
+    }
+}</code></pre><button type="button" class="copy">Copy</button></div>
+    <p class="note"><b>The database host is the container name, not <code>localhost</code>.</b> Inside the Compose network, <code>localhost</code> means the Django container itself. The port is <b>5432</b>, the container's side of <code>5433:5432</code>.</p>
+    <p>Restart so the backend gets its new environment (no <code>--build</code>: the image didn't change):</p>
+    <div class="cmdwrap"><pre class="cmd"><code>docker compose up -d</code></pre><button type="button" class="copy">Copy</button></div>
+<pre class="see"> Container postgres-container Running
+ Container django-container Recreate
+ Container django-container Recreated
+ Container django-container Starting
+ Container django-container Started</pre>
+    <p>Log in again with the curl from step 3. Still <b>500</b>, but a new reason in <code>docker compose logs backend</code>:</p>
+<pre class="see"><span class="e">django.db.utils.ProgrammingError: relation "user_app_appuser" does not exist</span></pre>
+    <p>Connected now. The tables don't exist yet.</p>
+  </section>
+
+  <section id="s6">
+    <h2><span class="n">6 ·</span> Migrations, inside the container</h2>
+    <p>Compose never runs migrations for you. <code>docker exec</code> runs a command in a <b>running</b> container; <code>-it</code> lets you type in it; <code>bash</code> is the command (a shell).</p>
+    <div class="cmdwrap"><pre class="cmd"><code>docker exec -it django-container bash</code></pre><button type="button" class="copy">Copy</button></div>
+    <p>The prompt changes to <code>root@&lt;container id&gt;:/app#</code>. You're inside. Run:</p>
+    <div class="cmdwrap"><pre class="cmd"><code>python manage.py makemigrations
+python manage.py migrate
+exit</code></pre><button type="button" class="copy">Copy</button></div>
+<pre class="see">Migrations for 'task_app':
+  task_app/migrations/0001_initial.py
+    + Create model Task
+  task_app/migrations/0002_initial.py
+    + Add field user to task
+Migrations for 'user_app':
+  user_app/migrations/0001_initial.py
+    + Create model AppUser
+Operations to perform:
+  Apply all migrations: admin, auth, authtoken, contenttypes, sessions, task_app, user_app
+Running migrations:
+  Applying contenttypes.0001_initial... OK
+  …
+  Applying task_app.0002_initial... OK</pre>
+    <p>The new migration files appear in <b>your</b> <code>server/</code> folder (that's the volume). Cloned the <code>lecture-1-compose-back-end</code> branch? Its files are already there, so <code>makemigrations</code> says <code>No changes detected</code>, and <code>migrate</code> still applies them.</p>
+    <p>Back on your laptop, log in once more. This version also prints the body:</p>
+    <div class="cmdwrap"><pre class="cmd"><code>curl -s -w " %{http_code}\n" -X POST http://localhost:8000/api/v1/users/login/ -H "Content-Type: application/json" -d '{"email":"maria@example.com","password":"pw"}'</code></pre><button type="button" class="copy">Copy</button></div>
+<pre class="see">"No user matching credentials" 404      ← the database answered: Maria just hasn't signed up</pre>
+  </section>
+
+  <section id="s7">
+    <h2><span class="n">7 ·</span> Stopping (when you're done for the day)</h2>
+    <p><b>Keep it running for Lecture 2.</b> When you do want to stop:</p>
+    <div class="cmdwrap"><pre class="cmd"><code>docker compose down</code></pre><button type="button" class="copy">Copy</button></div>
+<pre class="see"> Container django-container Removed
+ Container postgres-container Removed
+ Network intro-full-stack-code_default Removed</pre>
+    <p class="note"><code>down</code> stops <b>and removes</b> the containers and the network (the images stay). This compose file keeps no database volume, so after the next <code>docker compose up -d</code> the database is <b>empty</b>: run step 6's <code>migrate</code> again.</p>
+  </section>
+
+  <section>
+    <h2>Check: you're done when…</h2>
+    <ol class="steps">
+      <li><code>docker compose ps</code> shows <code>django-container</code> and <code>postgres-container</code>, both <b>Up</b></li>
+      <li><a href="http://localhost:8000/api/v1/test/" target="_blank" rel="noopener">localhost:8000/api/v1/test/</a> shows <code>{"connected": true}</code></li>
+      <li>The login curl prints <code>"No user matching credentials" 404</code> (not 500)</li>
+      <li><code>git status</code> does not list <code>server/.env</code></li>
+      <li>There's no <code>db/</code> folder and no <code>version:</code> line in <code>docker-compose.yml</code></li>
+    </ol>
+  </section>
+
+  <section id="breaks">
+    <h2>When something breaks</h2>
+    <table>
+      <tr><th>You see</th><th>It means</th><th>Fix</th></tr>
+      <tr><td><code>Bind for 0.0.0.0:8000 failed: port is already allocated</code> (or 5433)</td><td>Another container or program holds that port</td><td><code>docker ps</code>, stop that project (<code>docker stop &lt;name&gt;</code>), then <code>docker compose up -d</code></td></tr>
+      <tr><td><code>Conflict. The container name "/postgres-container" is already in use</code></td><td>An old container from before Compose has that name</td><td><code>docker rm -f postgres-container django-container</code>, then <code>up</code> again</td></tr>
+      <tr><td><code>the attribute `version` is obsolete</code></td><td>Your compose file has a <code>version:</code> line</td><td>Harmless; delete the line</td></tr>
+      <tr><td><code>yaml: line N: …</code></td><td>An indent is off, or there's a tab</td><td>2 spaces per level; compare with step 2</td></tr>
+      <tr><td><b>400 Bad Request</b> in the browser</td><td>You used <code>127.0.0.1</code>. <code>ALLOWED_HOSTS</code> is <code>['0.0.0.0', 'localhost']</code></td><td>Use <code>http://localhost:8000/…</code></td></tr>
+      <tr><td>Login <b>500</b>, log: <code>fe_sendauth: no password supplied</code></td><td>Django sends no password</td><td>Steps 4 + 5: <code>.env</code>, <code>env_file</code> on <b>backend</b>, <code>'PASSWORD'</code> in settings, <code>docker compose up -d</code></td></tr>
+      <tr><td><code>docker compose ps</code> shows only postgres-container</td><td>Django crashed. <code>docker compose ps -a</code> shows <code>Exited (3)</code></td><td><code>docker compose logs backend</code> and read the last error</td></tr>
+      <tr><td>Log: <code>NameError: name 'os' is not defined. Did you forget to import 'os'?</code></td><td><code>import os</code> is missing in <code>settings.py</code>; Gunicorn exited and <code>--reload</code> can't restart a stopped container</td><td>Add <code>import os</code> at the top, then <code>docker compose up -d</code></td></tr>
+      <tr><td>Login <b>500</b>, log: <code>relation "user_app_appuser" does not exist</code></td><td>Connected, but no tables (new database, or after <code>docker compose down</code>)</td><td>Step 6: <code>migrate</code> inside the container</td></tr>
+      <tr><td><code>Error response from daemon: No such container: django-container</code></td><td>The container isn't running</td><td><code>docker compose ps -a</code>, fix the error, <code>docker compose up -d</code></td></tr>
+      <tr><td><code>the input device is not a TTY</code> (Git Bash)</td><td>Git Bash needs help with <code>-it</code></td><td><code>winpty docker exec -it django-container bash</code>, or use PowerShell</td></tr>
+      <tr><td>Linux: the migration files belong to <b>root</b></td><td>They were made by root inside the container (on a Mac they're yours)</td><td><code>sudo chown -R $USER server</code></td></tr>
+      <tr><td>PowerShell: curl errors about <code>-H</code> or <code>-d</code></td><td>PowerShell's <code>curl</code> is a different command</td><td>Use Git Bash, or send the request with Postman</td></tr>
+    </table>
+  </section>
+
+</main>
+<script>
+  document.querySelectorAll('.copy').forEach((b) => b.onclick = async () => {
+    await navigator.clipboard.writeText(b.previousElementSibling.innerText.trim()); b.textContent = 'Copied'; setTimeout(() => (b.textContent = 'Copy'), 1500)
+  })
+</script>
+</body>
+</html>

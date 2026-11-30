@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who Answers? · Docker Compose Full Stack</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --paper:#f4f6f9; --grid:#dce3ee; --ink:#1b2230; --muted:#5b6577; --blue:#2552c9; --green:#13795b; --red:#c8372d; --sticky:#ffe76a; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; color: var(--ink); display: grid; grid-template-rows: auto auto 1fr auto;
+    background: var(--paper) linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 40px 40px,
+                linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 40px 40px; }
+  header { padding: 20px 36px 0; display: flex; justify-content: space-between; align-items: baseline; gap: 20px; }
+  h1 { font: 800 40px 'Bricolage Grotesque', sans-serif; margin: 0; letter-spacing: -0.02em; }
+  .count { font: 700 20px 'JetBrains Mono', monospace; color: var(--muted); }
+  .bank { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 36px 0; }
+  .bank button { font: 700 22px 'JetBrains Mono', monospace; background: #fff; border: 2px solid var(--ink); border-radius: 6px; padding: 8px 18px; cursor: pointer; color: var(--ink); }
+  .bank button.hit { background: var(--green); border-color: var(--green); color: #fff; }
+  .bank button.miss { background: var(--red); border-color: var(--red); color: #fff; }
+  .bank .legend { align-self: center; font-size: 16px; color: var(--muted); margin-left: 8px; }
+  .stagearea { display: grid; place-items: center; padding: 20px 36px; }
+  .card { width: min(1100px, 100%); background: var(--sticky); padding: 48px 56px; transform: rotate(-1deg);
+    box-shadow: 0 18px 30px -12px rgb(27 34 48 / 0.35); }
+  .who { font: 700 18px 'JetBrains Mono', monospace; margin-bottom: 14px; }
+  .q { font: 700 clamp(26px, 3.2vw, 44px)/1.2 'Bricolage Grotesque', sans-serif; letter-spacing: -0.01em; }
+  .q small { display: block; font: 400 clamp(20px, 2vw, 28px)/1.45 'Atkinson Hyperlegible', sans-serif; margin-top: 18px; }
+  code { font: 600 .9em 'JetBrains Mono', monospace; }
+  .a { margin-top: 30px; background: #fff; border-left: 10px solid var(--green); padding: 18px 24px; font-size: clamp(20px, 2vw, 28px); line-height: 1.4; display: none; }
+  .a b { display: block; font: 800 clamp(28px, 3vw, 42px) 'Bricolage Grotesque', sans-serif; color: var(--green); }
+  .card.revealed .a { display: block; }
+  footer { padding: 0 36px 18px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font: 500 14px 'JetBrains Mono'; color: var(--muted); }
+  footer button { font: 700 16px 'Atkinson Hyperlegible'; padding: 10px 18px; border-radius: 8px; border: 2px solid var(--ink); background: #fff; cursor: pointer; }
+  footer button.go { background: var(--blue); color: #fff; border-color: var(--blue); }
+  body { grid-template-columns: minmax(0, 1fr); }
+  code { overflow-wrap: anywhere; }
+  @media (max-width: 600px) { header, .bank, .stagearea, footer { padding-left: 16px; padding-right: 16px; } .card { padding: 28px 22px; } .bank button { font-size: 18px; } }
+  button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Who answers?</h1>
+  <span class="count" id="count"></span>
+</header>
+<div class="bank" id="bank">
+  <!-- One button per possible answer. A card's answer must match a button's text exactly. -->
+  <button type="button">FILE FROM dist/</button><button type="button">index.html → React</button><button type="button">DJANGO</button><button type="button">NGINX 500</button>
+  <span class="legend">dist/ is built · stack is up (db, backend, nginx) · <code>location /api/</code> → <code>proxy_pass http://backend:8000/api/</code> · <code>location /</code> → <code>try_files $uri /index.html</code></span>
+</div>
+<div class="stagearea">
+  <div class="card" id="card">
+    <div class="who">Typed into the browser… · who answers? In chat on "go"</div>
+    <div class="q" id="q"></div>
+    <div class="a" id="a"></div>
+  </div>
+</div>
+<footer>
+  <button id="prev">← Back</button><button class="go" id="reveal">Reveal (space)</button><button id="next">Next →</button>
+  <span>← → to move · space to reveal · first 6 cards are the core set · last card is a bonus</span>
+</footer>
+<script>
+  // [request, answer, why]   (every answer checked on the real stack)
+  const Q = [
+    [
+        "Maria opens <code>http://localhost/</code>",
+        "index.html → React",
+        "No file is called \"/\", so <code>try_files</code> sends <code>/index.html</code> (200). React Router sees <code>/</code> and shows the Authentication Page."
+    ],
+    [
+        "Sam opens <code>http://localhost/api/v1/test/</code>",
+        "DJANGO",
+        "The path starts with <code>/api/</code>, so <code>proxy_pass</code> sends it to <code>backend:8000</code>. Django answers <strong>200</strong> <code>{\"connected\": true}</code>."
+    ],
+    [
+        "Maria is on <code>http://localhost/home</code> and presses <b>refresh</b>",
+        "index.html → React",
+        "There's no file called <code>home</code> in dist/. <code>try_files $uri /index.html</code> falls back to index.html (200), and React Router shows HomePage."
+    ],
+    [
+        "The page asks for <code>http://localhost/assets/index-Dk5BFZYV.js</code> (the script tag in index.html)",
+        "FILE FROM dist/",
+        "<code>dist/assets/index-Dk5BFZYV.js</code> exists, so <code>try_files $uri</code> sends that file itself (200, JavaScript)."
+    ],
+    [
+        "Sam ran <code>docker compose up -d --build</code> <b>before</b> ever running <code>npm run build</code>. He opens <code>http://localhost/</code>",
+        "NGINX 500",
+        "No <code>client/dist</code>, so Docker made an <strong>empty</strong> folder. No index.html to fall back to: the log says <code>rewrite or internal redirection cycle</code>. Fix: <code>npm run build</code>."
+    ],
+    [
+        "Sam opens <code>http://localhost/api/v1/tasks/</code> (he isn't logged in, no token)",
+        "DJANGO",
+        "<code>/api/</code> → proxied to Django, which says <strong>401</strong> <code>{\"detail\":\"Authentication credentials were not provided.\"}</code>. Nginx just passes the answer back."
+    ],
+    [
+        "Maria types <code>http://localhost/admin/</code> hoping for Django's admin page",
+        "index.html → React",
+        "Only paths starting with <code>/api/</code> go to Django. <code>/admin/</code> is not a file in dist/, so Nginx sends index.html (200)."
+    ],
+    [
+        "The browser asks for <code>http://localhost/favicon.svg</code> (the tab icon)",
+        "FILE FROM dist/",
+        "The build copied <code>client/public/favicon.svg</code> into dist/. A real file, so Nginx sends it (200, <code>image/svg+xml</code>)."
+    ],
+    [
+        "Maria opens <code>http://127.0.0.1/api/v1/test/</code>",
+        "DJANGO",
+        "Proxied to Django, which answers <strong>400</strong>: <code>proxy_set_header Host $host</code> passes \"127.0.0.1\" on, and <code>ALLOWED_HOSTS</code> is <code>['0.0.0.0', 'localhost']</code>. Use localhost."
+    ],
+    [
+        "Bonus: Nginx is running. Sam deletes <code>client/dist</code>, runs <code>npm run build</code> again, and refreshes <code>http://localhost/</code>",
+        "NGINX 500",
+        "Nginx still points at the old, deleted folder. The new dist/ is a different folder. Fix: <code>docker compose restart nginx</code> → 200."
+    ]
+  ]
+  let i = 0
+  const $ = (s) => document.querySelector(s)
+  const btns = [...document.querySelectorAll('#bank button')]
+  function draw() {
+    $('#card').classList.remove('revealed')
+    $('#q').innerHTML = Q[i][0]
+    $('#a').innerHTML = `<b>${Q[i][1]}</b>${Q[i][2]}`
+    $('#count').textContent = `${i + 1} / ${Q.length}`
+    btns.forEach((s) => s.className = '')
+  }
+  function reveal(picked) {
+    $('#card').classList.add('revealed')
+    btns.forEach((s) => s.className = s.textContent === Q[i][1] ? 'hit' : (s.textContent === picked ? 'miss' : ''))
+  }
+  btns.forEach((b) => b.onclick = () => reveal(b.textContent))
+  const go = (n) => { i = Math.min(Math.max(n, 0), Q.length - 1); draw() }
+  $('#prev').onclick = () => go(i - 1); $('#next').onclick = () => go(i + 1); $('#reveal').onclick = () => reveal()
+  addEventListener('keydown', (e) => {
+    if (e.key === ' ') { e.preventDefault(); reveal() }
+    if (e.key === 'ArrowRight') go(i + 1)
+    if (e.key === 'ArrowLeft') go(i - 1)
+  })
+  draw()
+</script>
+</body>
+</html>

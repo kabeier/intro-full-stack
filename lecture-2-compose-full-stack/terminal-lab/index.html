@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lab 2 · Docker Compose Full Stack</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&display=swap" rel="stylesheet">
+<style>
+  :root { --paper:#f4f6f9; --grid:#dce3ee; --ink:#1b2230; --muted:#5b6577; --blue:#2552c9; --green:#13795b; --sticky:#ffe76a; --red:#b3261e; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; color: var(--ink); font-size: 18px; line-height: 1.55;
+    background: var(--paper) linear-gradient(var(--grid) 1px, transparent 1px) -1px -1px / 40px 40px,
+                linear-gradient(90deg, var(--grid) 1px, transparent 1px) -1px -1px / 40px 40px; }
+  main { max-width: 900px; margin: 0 auto; padding: 48px 28px 80px; }
+  .back { color: var(--blue); font-weight: 700; }
+  h1 { font: 800 clamp(40px, 6vw, 64px)/0.98 'Bricolage Grotesque', sans-serif; letter-spacing: -0.03em; margin: 18px 0 14px; }
+  .lede { color: var(--muted); font-size: 20px; margin: 0 0 28px; max-width: 62ch; }
+  h2 { font: 800 28px/1.15 'Bricolage Grotesque', sans-serif; margin: 0 0 10px; }
+  h3 { font: 800 21px 'Bricolage Grotesque', sans-serif; margin: 26px 0 6px; }
+  section { background: #fff; border: 2px solid var(--ink); border-radius: 4px; padding: 28px; margin-bottom: 28px; }
+  section > p { margin: 0 0 14px; }
+  .choose { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 32px; }
+  .choose a { display: block; background: #fff; border: 2px solid var(--grid); border-radius: 4px; padding: 16px 18px; color: var(--ink); text-decoration: none; }
+  .choose a:hover, .choose a:focus-visible { border-color: var(--blue); }
+  .choose b { display: block; color: var(--blue); font-size: 20px; }
+  .choose span { color: var(--muted); font-size: 16px; }
+  @media (max-width: 700px) { .choose { grid-template-columns: 1fr; } }
+  ol.steps { padding-left: 1.4em; margin: 0 0 8px; }
+  ol.steps > li { margin-bottom: 14px; }
+  ol.steps > li::marker { font-weight: 700; color: var(--blue); }
+  code { font-size: 0.9em; background: #e8ecf3; padding: 1px 5px; border-radius: 3px; }
+  .cmdwrap { position: relative; margin: 8px 0 6px; }
+  pre.cmd { background: var(--ink); color: #fff; padding: 16px 18px; padding-right: 90px; border-radius: 4px; overflow-x: auto; margin: 0; font-size: 15px; }
+  pre.cmd code { background: none; padding: 0; }
+  pre.json { max-height: 420px; }
+  pre.pic { background: #fff; border: 2px solid var(--grid); border-radius: 4px; padding: 14px 18px; overflow-x: auto; font-size: 15px; margin: 8px 0 14px; }
+  .copy { position: absolute; top: 10px; right: 10px; font: 700 14px 'Atkinson Hyperlegible'; padding: 6px 12px; border-radius: 4px; border: 0; background: var(--sticky); color: var(--ink); cursor: pointer; }
+  .note { margin: 10px 0 0; padding: 14px 18px; background: var(--sticky); transform: rotate(-0.4deg); }
+  .req { border: 2px solid var(--grid); border-radius: 4px; padding: 16px 18px; margin: 14px 0; }
+  .req h3 { margin: 0 0 8px; display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .method { font: 700 15px 'Atkinson Hyperlegible'; color: #fff; background: var(--blue); padding: 2px 8px; border-radius: 3px; }
+  .method.post { background: var(--green); }
+  .req dl { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0; }
+  .req dt { font-weight: 700; color: var(--muted); }
+  .req dd { margin: 0; overflow-wrap: anywhere; }
+  .expect { color: var(--green); font-weight: 700; }
+  .bad { color: var(--red); font-weight: 700; }
+  table { width: 100%; border-collapse: collapse; font-size: 16px; }
+  th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--grid); vertical-align: top; }
+  th { font-size: 15px; color: var(--muted); }
+  .dl { display: inline-block; background: var(--sticky); color: var(--ink); font-weight: 700; text-decoration: none; padding: 12px 18px; border-radius: 4px; margin: 4px 0 10px; }
+  details { margin-top: 10px; } summary { cursor: pointer; font-weight: 700; color: var(--blue); }
+  a { color: var(--blue); }
+  a:focus-visible, summary:focus-visible, .copy:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+  pre.see { background: #fff; border: 2px solid var(--grid); border-left: 8px solid var(--green); border-radius: 4px; padding: 12px 16px; overflow-x: auto; font-size: 15px; margin: 6px 0 12px; }
+  pre.see .e { color: var(--red); white-space: pre-wrap; }
+  .label { font-weight: 700; color: var(--green); font-size: 15px; margin-top: 6px; }
+  .os { display: grid; grid-template-columns: 1fr; gap: 0 20px; }
+  .os h4 { margin: 6px 0 2px; font-size: 16px; }
+  @media (max-width: 700px) { .os { grid-template-columns: 1fr; } }
+  section h2 .n { color: var(--blue); }
+  td code { overflow-wrap: anywhere; }
+  .os > div, ol.steps > li { min-width: 0; }
+  @media (max-width: 700px) { table { display: block; overflow-x: auto; } section { padding: 18px; } }
+</style>
+</head>
+<body>
+<main>
+  <a class="back" href="../../">← Full-Stack home</a>
+  <h1>Lab 2: React joins the stack behind Nginx</h1>
+  <p class="lede">Type along with Lecture 2. Every file and command has a Copy button, and every step shows what you should see. Your file hashes (like <code>index-Dk5BFZYV.js</code>) and timings may differ a little; that's normal.</p>
+
+  <div class="choose">
+    <a href="#s1"><b>In class</b><span>Steps 1–7 follow the slides. About 20 minutes, plus waiting for the first build.</span></a>
+    <a href="#breaks"><b>Something broke?</b><span>Jump to the table at the bottom.</span></a>
+  </div>
+
+  <section id="s0">
+    <h2><span class="n">0 ·</span> Start from your project</h2>
+    <p>Use the project you finished in Lecture 1 (db + backend running in Compose). Behind, or want a clean start? Clone the end of Lecture 1:</p>
+    <div class="cmdwrap"><pre class="cmd"><code>git clone -b lecture-1-compose-back-end https://github.com/kabeier/intro-full-stack-code.git
+cd intro-full-stack-code
+cp server/.env.example server/.env
+docker compose up -d --build</code></pre><button type="button" class="copy">Copy</button></div>
+    <p>A fresh clone has a new, empty database. Apply the migrations once, inside the Django container:</p>
+    <div class="cmdwrap"><pre class="cmd"><code>docker exec -it django-container bash</code></pre><button type="button" class="copy">Copy</button></div>
+    <div class="cmdwrap"><pre class="cmd"><code>python manage.py migrate
+exit</code></pre><button type="button" class="copy">Copy</button></div>
+    <p>Check the back end answers (use <code>localhost</code>, not <code>127.0.0.1</code>):</p>
+    <div class="cmdwrap"><pre class="cmd"><code>http://localhost:8000/api/v1/test/</code></pre><button type="button" class="copy">Copy</button></div>
+<pre class="see">{"connected": true}</pre>
+  </section>
+
+  <section id="s1">
+    <h2><span class="n">1 ·</span> Build the front end, look inside <code>dist/</code></h2>
+    <p>From the project root. <code>npm install</code> is only needed if <code>client/node_modules</code> doesn't exist yet.</p>
+    <div class="cmdwrap"><pre class="cmd"><code>cd client
+npm install
+npm run build</code></pre><button type="button" class="copy">Copy</button></div>
+    <p class="label">You should see:</p>
+<pre class="see">&gt; client@0.0.0 build
+&gt; vite build
+
+vite v8.4.0 building client environment for production...
+transforming...
+✓ 58 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   0.45 kB │ gzip:   0.29 kB
+dist/assets/index-Bka1h3Ko.css  232.65 kB │ gzip:  31.27 kB
+dist/assets/index-Dk5BFZYV.js   323.09 kB │ gzip: 102.36 kB
+
+✓ built in 453ms</pre>
+    <p>Look inside:</p>
+    <div class="cmdwrap"><pre class="cmd"><code>ls dist
+cat dist/index.html</code></pre><button type="button" class="copy">Copy</button></div>
+<pre class="see">assets  favicon.svg  icons.svg  index.html
+
+&lt;!doctype html&gt;
+&lt;html lang="en"&gt;
+  &lt;head&gt;
+    &lt;meta charset="UTF-8" /&gt;
+    &lt;link rel="icon" type="image/svg+xml" href="/favicon.svg" /&gt;
+    &lt;meta name="viewport" content="width=device-width, initial-scale=1.0" /&gt;
+    &lt;title&gt;client&lt;/title&gt;
+    &lt;script type="module" crossorigin src="/assets/index-Dk5BFZYV.js"&gt;&lt;/script&gt;   ← ALL your React code
+    &lt;link rel="stylesheet" crossorigin href="/assets/index-Bka1h3Ko.css"&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;div id="root"&gt;&lt;/div&gt;      ← React draws the page in here
+  &lt;/body&gt;
+&lt;/html&gt;</pre>
+    <p class="note">This folder is the whole front end in production: no Node, no dev server. Keep it: Nginx needs it in step 5. <code>dist/</code> is in <code>.gitignore</code>, so it's never committed.</p>
+    <div class="cmdwrap"><pre class="cmd"><code>cd ..</code></pre><button type="button" class="copy">Copy</button></div>
+  </section>
+
+  <section id="s2">
+    <h2><span class="n">2 ·</span> The Nginx config</h2>
+    <p>Make a new folder <code>nginx</code> in the project root (next to <code>client</code> and <code>server</code>) and a new file in it:</p>
+    <h3>nginx/default.conf</h3>
+    <div class="cmdwrap"><pre class="cmd"><code>server {
+    listen 80 default_server;
+    listen [::]:80 default_server;
+
+    index index.html;
+
+    location /api/ {
+        proxy_pass http://backend:8000/api/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+    }
+
+    location / {
+        root /usr/share/nginx/html;
+        try_files $uri /index.html;
+    }
+}</code></pre><button type="button" class="copy">Copy</button></div>
+    <table>
+      <tr><th>Line</th><th>What it does</th></tr>
+      <tr><td><code>listen 80 default_server;</code></td><td>Answer on port 80 (the normal web port), for any host name. The <code>[::]</code> line is the same for IPv6.</td></tr>
+      <tr><td><code>index index.html;</code></td><td>When a folder is asked for, send its <code>index.html</code>.</td></tr>
+      <tr><td><code>location /api/</code></td><td>Rules for paths that <b>start with</b> <code>/api/</code>.</td></tr>
+      <tr><td><code>proxy_pass http://backend:8000/api/;</code></td><td>Forward the request to the Compose service <code>backend</code>, port 8000 (Gunicorn), and hand the answer back.</td></tr>
+      <tr><td><code>proxy_set_header Host $host;</code></td><td>Tell Django which host the browser used (<code>localhost</code>). Django's <code>ALLOWED_HOSTS</code> checks it.</td></tr>
+      <tr><td><code>proxy_set_header X-Real-IP $remote_addr;</code></td><td>Tell Django the browser's IP, not Nginx's.</td></tr>
+      <tr><td><code>root /usr/share/nginx/html;</code></td><td>Everything else: look for files in this folder (your <code>dist/</code> goes here).</td></tr>
+      <tr><td><code>try_files $uri /index.html;</code></td><td><code>$uri</code> = the path asked for. A file with that name? Send it. No? Send <code>index.html</code>, and React Router picks the page. That's why <code>/home</code> works after a refresh.</td></tr>
+    </table>
+  </section>
+
+  <section id="s3">
+    <h2><span class="n">3 ·</span> A two-stage Dockerfile for the client</h2>
+    <p>Open <code>client/Dockerfile</code> (the template's runs the dev server). <b>Replace everything</b> in it with:</p>
+    <h3>client/Dockerfile</h3>
+    <div class="cmdwrap"><pre class="cmd"><code>FROM node:24 AS build
+
+WORKDIR /app
+
+COPY package*json ./
+RUN npm install
+
+COPY . .
+RUN npm run build
+
+FROM nginx:alpine
+
+COPY --from=build /app/dist /usr/share/nginx/html</code></pre><button type="button" class="copy">Copy</button></div>
+    <p class="note"><b>Different from the curriculum:</b> <code>node:24</code> instead of <code>node:18</code>. Today's Vite needs Node 20.19 or newer; on <code>node:18</code> the build fails with <code>SyntaxError: The requested module 'node:util' does not provide an export named 'styleText'</code>.</p>
+    <p>Then a new file next to it:</p>
+    <h3>client/.dockerignore</h3>
+    <div class="cmdwrap"><pre class="cmd"><code>node_modules
+dist</code></pre><button type="button" class="copy">Copy</button></div>
+    <p class="note"><b>Different from the curriculum:</b> the curriculum has no <code>.dockerignore</code>. Without it, <code>COPY . .</code> would copy your laptop's <code>node_modules</code> (built for a Mac or Windows) over the Linux ones the image just installed.</p>
+    <table>
+      <tr><th>Line</th><th>What it does</th></tr>
+      <tr><td><code>FROM node:24 AS build</code></td><td>Stage 1 starts from Node 24. <code>AS build</code> names the stage so a later line can copy from it.</td></tr>
+      <tr><td><code>COPY package*json ./</code> + <code>RUN npm install</code></td><td>Install first, from just the package files. Docker caches this step until they change.</td></tr>
+      <tr><td><code>COPY . .</code> + <code>RUN npm run build</code></td><td>The rest of the client code, then the build: <code>/app/dist</code>.</td></tr>
+      <tr><td><code>FROM nginx:alpine</code></td><td>Stage 2: a new, small image. Nothing from stage 1 comes along unless we copy it.</td></tr>
+      <tr><td><code>COPY --from=build /app/dist /usr/share/nginx/html</code></td><td>Copy only <code>dist</code> out of stage "build" into Nginx's web folder. Node never ships: the final image is about 70 MB; <code>node:24</code> alone is 1.14 GB.</td></tr>
+    </table>
+  </section>
+
+  <section id="s4">
+    <h2><span class="n">4 ·</span> Add Nginx to Compose</h2>
+    <p>In <code>docker-compose.yml</code>, under <code>services:</code>, after <code>backend</code>, add the <code>nginx</code> service (2 spaces in, like <code>backend:</code>):</p>
+<pre class="pic">  nginx:
+    build: ./client
+    container_name: nginx-container
+    ports:
+      - "80:80"
+    volumes:
+        - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
+        - ./client/dist:/usr/share/nginx/html
+    depends_on:
+      - backend</pre>
+    <p>YAML is picky about spaces, so the safest way: replace the whole file with this (Copy keeps the spaces right):</p>
+    <h3>docker-compose.yml</h3>
+    <div class="cmdwrap"><pre class="cmd"><code>services:
+  db:
+    env_file:
+      - ./server/.env
+    image: postgres:15
+    container_name: postgres-container
+    ports:
+      - "5433:5432"
+
+  backend:
+    env_file:
+      - ./server/.env
+    build: ./server
+    container_name: django-container
+    command: sh -c "gunicorn task_api.wsgi --bind 0.0.0.0:8000 --reload"
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./server:/app
+    depends_on:
+      - db
+
+  nginx:
+    build: ./client
+    container_name: nginx-container
+    ports:
+      - "80:80"
+    volumes:
+        - ./nginx/default.conf:/etc/nginx/conf.d/default.conf
+        - ./client/dist:/usr/share/nginx/html
+    depends_on:
+      - backend</code></pre><button type="button" class="copy">Copy</button></div>
+    <table>
+      <tr><th>Line</th><th>What it does</th></tr>
+      <tr><td><code>build: ./client</code></td><td>Build the image from <code>client/Dockerfile</code> (step 3).</td></tr>
+      <tr><td><code>"80:80"</code></td><td>Laptop port 80 → container port 80. Port 80 is the default for <code>http://</code>, so the address is just <code>http://localhost/</code>.</td></tr>
+      <tr><td><code>./nginx/default.conf:/etc/nginx/conf.d/default.conf</code></td><td>Our config (step 2) replaces Nginx's default one. Edit it, then <code>docker compose restart nginx</code>; no rebuild.</td></tr>
+      <tr><td><code>./client/dist:/usr/share/nginx/html</code></td><td>Your laptop's <code>dist/</code> sits on top of the copy inside the image. Nginx serves your folder, so a new build shows up without a restart (step 7).</td></tr>
+      <tr><td><code>depends_on: - backend</code></td><td>Start backend before nginx.</td></tr>
+    </table>
+    <p class="note"><b>Build first!</b> If <code>client/dist</code> doesn't exist when Compose starts, Docker creates an <b>empty</b> folder and Nginx answers <b>500</b>. You built it in step 1.</p>
+  </section>
+
+  <section id="s5">
+    <h2><span class="n">5 ·</span> Start all three</h2>
+    <p>From the project root. Is <code>dist</code> there?</p>
+    <div class="cmdwrap"><pre class="cmd"><code>ls client/dist</code></pre><button type="button" class="copy">Copy</button></div>
+<pre class="see">assets  favicon.svg  icons.svg  index.html</pre>
+    <p><code>-d</code> = run in the background. <code>--build</code> = build the images first, so the new <code>client/Dockerfile</code> is used.</p>
+    <div class="cmdwrap"><pre class="cmd"><code>docker compose up -d --build</code></pre><button type="button" class="copy">Copy</button></div>
+    <p class="label">The first time downloads <code>node:24</code> and <code>nginx:alpine</code> and runs <code>npm install</code> inside the image: a few minutes. It ends with:</p>
+<pre class="see">…
+ Container nginx-container  Started</pre>
+    <div class="cmdwrap"><pre class="cmd"><code>docker compose ps</code></pre><button type="button" class="copy">Copy</button></div>
+    <p>Three containers: <code>postgres-container</code>, <code>django-container</code>, <code>nginx-container</code>.</p>
+  </section>
+
+  <section id="s6">
+    <h2><span class="n">6 ·</span> One address, three answers</h2>
+    <p>Open each in your browser. Use <code>localhost</code>, not <code>127.0.0.1</code>.</p>
+    <div class="cmdwrap"><pre class="cmd"><code>http://localhost/</code></pre><button type="button" class="copy">Copy</button></div>
+<pre class="see">200 · the h1 "Authentication Page" and the form        ← Nginx sent index.html</pre>
+    <div class="cmdwrap"><pre class="cmd"><code>http://localhost/home</code></pre><button type="button" class="copy">Copy</button></div>
+<pre class="see">200 · "Welcome … Here are your Tasks"                   ← no file called home: try_files sent index.html
+Refresh: still there.</pre>
+    <div class="cmdwrap"><pre class="cmd"><code>http://localhost/api/v1/test/</code></pre><button type="button" class="copy">Copy</button></div>
+<pre class="see">{"connected": true}                                     ← Nginx → backend:8000 → Django</pre>
+    <p>DevTools → <b>Network</b> → refresh <code>http://localhost/</code>: every request (the page, <code>index-….js</code>, <code>index-….css</code>, <code>favicon.svg</code>) goes to <code>localhost</code>. Nothing goes to <code>:8000</code>.</p>
+  </section>
+
+  <section id="s7">
+    <h2><span class="n">7 ·</span> Keep coding: <code>npm run watcher</code></h2>
+    <p>Open a <b>second</b> terminal and leave it running (Ctrl+C stops it). The <code>"watcher": "vite build --watch"</code> script is already in the template's <code>client/package.json</code>.</p>
+    <div class="cmdwrap"><pre class="cmd"><code>cd client
+npm run watcher</code></pre><button type="button" class="copy">Copy</button></div>
+<pre class="see">&gt; client@0.0.0 watcher
+&gt; vite build --watch
+
+vite v8.4.0 building client environment for production...
+
+watching for file changes...
+
+build started...
+…
+built in 408ms.</pre>
+    <p>Change something you can see, for example the h1 in <code>client/src/pages/AuthPage.jsx</code>, and save. The watcher prints:</p>
+<pre class="see">build started...
+…
+built in 215ms.</pre>
+    <p>Refresh <code>http://localhost/</code>: your change is there. No rebuild, no restart. (Undo the change afterwards.)</p>
+    <p class="note">Why it works: the watcher rewrites <code>client/dist</code> on every save, and the second volume means Nginx serves that same folder. The copy inside the image is only used where there's no volume, like a real deploy.</p>
+  </section>
+
+  <section>
+    <h2>Check: you're done when…</h2>
+    <ol class="steps">
+      <li><code>docker compose ps</code> lists <code>postgres-container</code>, <code>django-container</code> and <code>nginx-container</code></li>
+      <li><code>http://localhost/</code> shows the Authentication Page</li>
+      <li><code>http://localhost/home</code> still shows the home page after a refresh</li>
+      <li><code>http://localhost/api/v1/test/</code> shows <code>{"connected": true}</code></li>
+      <li>With <code>npm run watcher</code> running, a saved change shows up on refresh</li>
+    </ol>
+    <p>The end state: one public door, port 80. Port 8000 is still published (so <code>http://localhost:8000/api/v1/test/</code> still answers), but the browser no longer needs it.</p>
+  </section>
+
+  <section id="breaks">
+    <h2>When something breaks</h2>
+    <table>
+      <tr><th>You see</th><th>It means</th><th>Fix</th></tr>
+      <tr><td><code>http://localhost/</code> → <b>500 Internal Server Error</b>, and <code>docker compose logs nginx</code> shows <code>rewrite or internal redirection cycle while internally redirecting to "/index.html"</code></td><td>Compose started before <code>npm run build</code>, so Docker made an <b>empty</b> <code>client/dist</code> folder</td><td><code>cd client</code>, <code>npm run build</code>, refresh</td></tr>
+      <tr><td>Linux: <code>npm run build</code> → <code>EACCES: permission denied, copyfile '…/client/public/favicon.svg' -&gt; '…/client/dist/favicon.svg'</code></td><td>Docker made that empty <code>dist</code> folder, owned by <b>root</b></td><td><code>sudo rm -rf client/dist</code>, then <code>npm run build</code> in <code>client</code>, then <code>docker compose restart nginx</code></td></tr>
+      <tr><td>Still <b>500</b> after a good build</td><td>You deleted <code>dist/</code> while Nginx was running; Nginx still points at the old, deleted folder</td><td><code>docker compose restart nginx</code></td></tr>
+      <tr><td>Build fails: <code>SyntaxError: The requested module 'node:util' does not provide an export named 'styleText'</code></td><td>The Dockerfile still says <code>FROM node:18</code></td><td><code>FROM node:24 AS build</code>, then <code>docker compose up -d --build</code></td></tr>
+      <tr><td><code>http://127.0.0.1/api/v1/test/</code> (or <code>127.0.0.1:8000</code>) → <b>400</b></td><td>Django's <code>ALLOWED_HOSTS</code> is <code>['0.0.0.0', 'localhost']</code>, and Nginx passes your host name on</td><td>Use <code>http://localhost/…</code></td></tr>
+      <tr><td><code>http://localhost/admin/</code> shows the React app, not Django's admin</td><td>Only paths that start with <code>/api/</code> go to Django; everything else gets <code>index.html</code></td><td>Nothing to fix: that's the config working</td></tr>
+    </table>
+  </section>
+
+</main>
+<script>
+  document.querySelectorAll('.copy').forEach((b) => b.onclick = async () => {
+    await navigator.clipboard.writeText(b.previousElementSibling.innerText.trim()); b.textContent = 'Copied'; setTimeout(() => (b.textContent = 'Copy'), 1500)
+  })
+</script>
+</body>
+</html>

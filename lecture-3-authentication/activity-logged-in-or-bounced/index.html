@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logged in or bounced? · Full-Stack</title>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root { --paper:#f4f6f9; --grid:#dce3ee; --ink:#1b2230; --muted:#5b6577; --blue:#2552c9; --green:#13795b; --red:#c8372d; --sticky:#ffe76a; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body { font-family: 'Atkinson Hyperlegible', system-ui, sans-serif; color: var(--ink); display: grid; grid-template-rows: auto auto 1fr auto;
+    background: var(--paper) linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 40px 40px,
+                linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 40px 40px; }
+  header { padding: 20px 36px 0; display: flex; justify-content: space-between; align-items: baseline; gap: 20px; }
+  h1 { font: 800 40px 'Bricolage Grotesque', sans-serif; margin: 0; letter-spacing: -0.02em; }
+  .count { font: 700 20px 'JetBrains Mono', monospace; color: var(--muted); }
+  .bank { display: flex; flex-wrap: wrap; gap: 10px; padding: 14px 36px 0; }
+  .bank button { font: 700 22px 'JetBrains Mono', monospace; background: #fff; border: 2px solid var(--ink); border-radius: 6px; padding: 8px 18px; cursor: pointer; color: var(--ink); }
+  .bank button.hit { background: var(--green); border-color: var(--green); color: #fff; }
+  .bank button.miss { background: var(--red); border-color: var(--red); color: #fff; }
+  .bank .legend { align-self: center; font-size: 16px; color: var(--muted); margin-left: 8px; }
+  .stagearea { display: grid; place-items: center; padding: 20px 36px; }
+  .card { width: min(1100px, 100%); background: var(--sticky); padding: 48px 56px; transform: rotate(-1deg);
+    box-shadow: 0 18px 30px -12px rgb(27 34 48 / 0.35); }
+  .who { font: 700 18px 'JetBrains Mono', monospace; margin-bottom: 14px; }
+  .q { font: 700 clamp(26px, 3.2vw, 44px)/1.2 'Bricolage Grotesque', sans-serif; letter-spacing: -0.01em; }
+  .q small { display: block; font: 400 clamp(20px, 2vw, 28px)/1.45 'Atkinson Hyperlegible', sans-serif; margin-top: 18px; }
+  code { font: 600 .9em 'JetBrains Mono', monospace; }
+  .a { margin-top: 30px; background: #fff; border-left: 10px solid var(--green); padding: 18px 24px; font-size: clamp(20px, 2vw, 28px); line-height: 1.4; display: none; }
+  .a b { display: block; font: 800 clamp(28px, 3vw, 42px) 'Bricolage Grotesque', sans-serif; color: var(--green); }
+  .card.revealed .a { display: block; }
+  footer { padding: 0 36px 18px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font: 500 14px 'JetBrains Mono'; color: var(--muted); }
+  footer button { font: 700 16px 'Atkinson Hyperlegible'; padding: 10px 18px; border-radius: 8px; border: 2px solid var(--ink); background: #fff; cursor: pointer; }
+  footer button.go { background: var(--blue); color: #fff; border-color: var(--blue); }
+  button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Logged in or bounced?</h1>
+  <span class="count" id="count"></span>
+</header>
+<div class="bank" id="bank">
+  <button type="button">/home</button><button type="button">/</button><button type="button">ERROR PAGE</button>
+  <span class="legend">Today's finished app · routes: <code>/</code> (AuthPage) and <code>/home</code> · loader: <code>userConfirmation</code> · user-flow <code>useEffect</code> with <code>nullUserUrls = ["/"]</code> · Maria = <code>maria@example.com</code></span>
+</div>
+<div class="stagearea">
+  <div class="card" id="card">
+    <div class="who">Where does the browser end up? · /home, / or ERROR PAGE in chat on "go"</div>
+    <div class="q" id="q"></div>
+    <div class="a" id="a"></div>
+  </div>
+</div>
+<footer>
+  <button id="prev">← Back</button><button class="go" id="reveal">Reveal (space)</button><button id="next">Next →</button>
+  <span>← → to move · space to reveal · first 6 cards are the core set · last card is a bonus</span>
+</footer>
+<script>
+  // [situation, answer, why]
+  const Q = [
+    [
+        "Maria is new. She types her email and a password, leaves <strong>CREATE ACCOUNT</strong> ticked, and clicks the button.",
+        "/home",
+        "<code>userAuth</code>: <code>POST users/create/</code> → <strong>201</strong> with a token. The token goes into Local Storage and the header; <code>navigate('/home')</code>. The page says <i>Welcome maria@example.com: Here are your Tasks</i>."
+    ],
+    [
+        "Maria is on <code>/home</code> and presses <strong>F5</strong>.",
+        "/home",
+        "The loader <code>userConfirmation</code> finds the token, <code>GET users/</code> → <strong>200</strong> → her email. <code>useState(useLoaderData())</code> starts with it, so she stays logged in."
+    ],
+    [
+        "Maria clicks <strong>Log Out</strong>.",
+        "/",
+        "<code>userLogOut</code>: <code>POST users/logout/</code> → 200, the token is removed from Local Storage and the header, <code>setUser(null)</code>. The user-flow <code>useEffect</code>: no user, not on an allowed page → <code>navigate(\"/\")</code>."
+    ],
+    [
+        "Sam is logged out. He types <code>localhost/home</code> in the address bar.",
+        "/",
+        "No token → the loader returns <code>null</code>. The <code>useEffect</code>: <code>!user &amp;&amp; !isAllowed</code> → bounced to <code>/</code>."
+    ],
+    [
+        "Maria unticks the box (LOG IN) and types the <strong>wrong password</strong>.",
+        "/",
+        "<code>POST users/login/</code> → <strong>404</strong>, alert <i>No user matching credentials</i>, <code>userAuth</code> returns <code>null</code>. <code>handleSubmit</code> still calls <code>navigate('/home')</code>, but the <code>useEffect</code> sees no user and bounces her back to <code>/</code>."
+    ],
+    [
+        "Maria is logged in. She types <code>localhost/</code> in the address bar.",
+        "/home",
+        "The loader confirms her (200). The <code>useEffect</code>: <code>user &amp;&amp; isAllowed</code> (<code>\"/\"</code> is in <code>nullUserUrls</code>) → <code>navigate(\"/home\")</code>. Logged-in users skip the login page."
+    ],
+    [
+        "Maria closes the browser without logging out. Tomorrow she opens <code>localhost/</code>.",
+        "/home",
+        "localStorage <strong>persists</strong> and has <strong>no expiry</strong>, and her token is still in Django's database. The loader confirms her → the <code>useEffect</code> sends her to <code>/home</code>."
+    ],
+    [
+        "Sam tries CREATE ACCOUNT with <code>maria@example.com</code>, which already has an account.",
+        "/",
+        "<code>POST users/create/</code> → <strong>500</strong> (IntegrityError: duplicate key). The alert shows a long error text, no token, <code>null</code> → bounced to <code>/</code>. Use LOG IN for an existing account."
+    ],
+    [
+        "Someone types a made-up token into Application → Local Storage, then refreshes <code>/home</code>.",
+        "/",
+        "The loader sends it: <code>GET users/</code> → <strong>401</strong>. Thanks to <code>validateStatus</code> that's not a crash: <code>userConfirmation</code> returns <code>null</code> → bounced to <code>/</code>. (The fake token stays in Local Storage until someone logs in.)"
+    ],
+    [
+        "Bonus: Maria is logged in and types <code>localhost/about</code>.",
+        "ERROR PAGE",
+        "There is no <code>/about</code> route, so React Router shows <i>Unexpected Application Error! 404 Not Found</i>. App never renders, so its <code>useEffect</code> can't redirect anyone."
+    ]
+  ]
+  let i = 0
+  const $ = (s) => document.querySelector(s)
+  const btns = [...document.querySelectorAll('#bank button')]
+  function draw() {
+    $('#card').classList.remove('revealed')
+    $('#q').innerHTML = Q[i][0]
+    $('#a').innerHTML = `<b>${Q[i][1]}</b>${Q[i][2]}`
+    $('#count').textContent = `${i + 1} / ${Q.length}`
+    btns.forEach((s) => s.className = '')
+  }
+  function reveal(picked) {
+    $('#card').classList.add('revealed')
+    btns.forEach((s) => s.className = s.textContent === Q[i][1] ? 'hit' : (s.textContent === picked ? 'miss' : ''))
+  }
+  btns.forEach((b) => b.onclick = () => reveal(b.textContent))
+  const go = (n) => { i = Math.min(Math.max(n, 0), Q.length - 1); draw() }
+  $('#prev').onclick = () => go(i - 1); $('#next').onclick = () => go(i + 1); $('#reveal').onclick = () => reveal()
+  addEventListener('keydown', (e) => {
+    if (e.key === ' ') { e.preventDefault(); reveal() }
+    if (e.key === 'ArrowRight') go(i + 1)
+    if (e.key === 'ArrowLeft') go(i - 1)
+  })
+  draw()
+</script>
+</body>
+</html>
