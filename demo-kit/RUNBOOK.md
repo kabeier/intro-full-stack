@@ -75,11 +75,11 @@ code .
 | 10 (16) | Type the Dockerfile, or `git reset --hard l1-1-compose`; delete `db/` | "Gunicorn instead of runserver." |
 | 11 (18) | Show `docker-compose.yml` | Read the three yellow tags neutrally (no `version:`; `cp_user`; we keep the `task_data` volume). |
 | 12 (20) | — | image, container_name, `sh -c`, `task_api.wsgi`, `--bind`, `--reload`. |
-| 13 (22) | `docker compose up -d --build` → `ps` → test → login curl **404** → `logs backend` | "Recreated with our names. Still 404: the data came along. Gunicorn in the log." |
+| 13 (22) | `docker compose up -d --build` → `ps` → test → login curl **401** → `logs backend` | "Recreated with our names. Still 401 "No user matching credentials": the data came along. Gunicorn in the log." |
 | 14 (25) | Activity, 5 min (while slow laptops build) | "React fakes it today; Django already does it for real." |
 | 15 (30) | Type `server/.env` (or `cp server/.env.example server/.env`); add `env_file` ×2 | `git status`: .env must not be listed. |
-| 16 (32) | `git reset --hard l1-2-env` (or type); `docker compose up -d`; login still 404 | `import os` (yellow tag). HOST 'db' → 'postgres-container'. |
-| 17 (34) | `docker compose down` → `up -d` → login **404** → `docker exec -it django-container bash` → makemigrations (*No changes detected*) → migrate (*No migrations to apply.*) → exit | "down removed the containers, not the volume. Migrations always run inside the container." |
+| 16 (32) | `git reset --hard l1-2-env` (or type); `docker compose up -d`; login still 401 | `import os` (yellow tag). HOST 'db' → 'postgres-container'. |
+| 17 (34) | `docker compose down` → `up -d` → login **401** → `docker exec -it django-container bash` → makemigrations (*No changes detected*) → migrate (*No migrations to apply.*) → exit | "down removed the containers, not the volume. Migrations always run inside the container." |
 | 18 (37) | — | "Three things that differ." Keep it running for Lecture 2. |
 | 19 (39) | Homework | Same list as Lecture 2's last slide. |
 

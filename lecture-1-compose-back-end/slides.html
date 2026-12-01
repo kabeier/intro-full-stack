@@ -227,7 +227,7 @@ path('api/v1/users/', include('user_app.urls')),</pre>
   <table class="dbt mini" style="font-size:20px">
     <tr><th>Request</th><th>View</th><th>Token?</th><th>Answers</th></tr>
     <tr><td><code>POST /api/v1/users/create/</code></td><td>CreateUser</td><td class="pk"><b>yes (!)</b></td><td>201 <code>{token, email}</code></td></tr>
-    <tr><td><code>POST /api/v1/users/login/</code></td><td>LogIn</td><td>no</td><td>200 <code>{token, email}</code> · 404</td></tr>
+    <tr><td><code>POST /api/v1/users/login/</code></td><td>LogIn</td><td>no</td><td>200 <code>{token, email}</code> · 401</td></tr>
     <tr><td><code>GET /api/v1/users/</code></td><td>Info</td><td>yes</td><td>200 <code>{token, email}</code></td></tr>
     <tr><td><code>POST /api/v1/users/logout/</code></td><td>LogOut</td><td>yes</td><td>200 "… has been logged out"</td></tr>
     <tr><td><code>GET · POST /api/v1/tasks/</code></td><td>AllTasks</td><td>yes</td><td>her tasks · 201 the new task</td></tr>
@@ -254,6 +254,7 @@ class AllTasks(<b class="new">UserView</b>):
     <table style="border-collapse:collapse;font-size:19px;margin:8px 0">
       <tr><th style="text-align:left;padding:3px 8px">Point at</th><th style="text-align:left;padding:3px 8px">Say</th></tr>
       <tr><td style="padding:3px 8px">The table</td><td style="padding:3px 8px">"In Back-End you had <code>register</code>, <code>login</code>, <code>logout</code>, <code>me</code>. Same idea, different names: <code>create</code>, <code>login</code>, <code>logout</code>, and <code>users/</code> is 'me'."</td></tr>
+      <tr><td style="padding:3px 8px">Login <b>401</b></td><td style="padding:3px 8px">"Wrong email or password: our <code>LogIn</code> view returns 401 'No user matching credentials', like your Trainer app." (The project-layout template used to return 404; it's fixed in the starter and the curriculum.)</td></tr>
       <tr><td style="padding:3px 8px"><code>UserView</code></td><td style="padding:3px 8px">"One base class: token authentication + must be logged in. <code>Info</code>, <code>LogOut</code> and both task views inherit it."</td></tr>
       <tr><td style="padding:3px 8px"><code>request.user.tasks.all()</code></td><td style="padding:3px 8px">"<code>tasks</code> is the <code>related_name</code> on the Task model's ForeignKey. Django finds the user from the token, then only her tasks. React never sends a user id."</td></tr>
       <tr><td style="padding:3px 8px"><code>CreateUser</code>, top of views.py</td><td style="padding:3px 8px">"Look: <code>IsAuthenticated</code> on sign-up. You need a token to get a token. We'll hit that wall in Lecture 3 and fix it. Keep it in mind."</td></tr>
@@ -542,19 +543,19 @@ postgres-container  db       Up 8 seconds  0.0.0.0:5433-&gt;5432/tcp</span>
   http://localhost:8000/api/v1/users/login/ \
   -H "Content-Type: application/json" \
   -d '{"email":"maria@example.com","password":"pw"}'
-<span class="o">"No user matching credentials" 404</span>  <span class="c">← the database answered</span>
+<span class="o">"No user matching credentials" 401</span>  <span class="c">← the database answered</span>
 <span class="p">$</span> docker compose logs backend
 <span class="o">[INFO] Starting gunicorn 27.0.1 …</span></pre>
     <div class="card green tight">
       <h3>Same commands as the Pokedex</h3>
       <p><code>up -d --build</code>, <code>ps</code>, <code>logs backend</code></p>
       <p>New in <code>ps</code>: <b>our</b> container names</p>
-      <h3 style="margin-top:12px">Still 404?</h3>
+      <h3 style="margin-top:12px">Still 401?</h3>
       <p>Compose <b>recreated</b> the containers and carried the database's data over. Gunicorn now runs Django</p>
     </div>
   </div>
   <aside class="notes">
-    <p class="plan"><b>The plan:</b> Everyone restarts the app with the new compose file. Same results as before (test 200, login 404), but now Gunicorn runs Django and the containers have our names.</p>
+    <p class="plan"><b>The plan:</b> Everyone restarts the app with the new compose file. Same results as before (test 200, login 401), but now Gunicorn runs Django and the containers have our names.</p>
     <p><b>** HANDS-ON, about 3 minutes. **</b> The new image pulls Python 3.13 and runs pip: about 1 minute.</p>
     <div style="border:3px solid #e03131;background:#2a1215;border-radius:8px;padding:8px 14px;margin:10px 0">
       <p style="margin:0 0 6px"><b style="color:#ff6b6b">▶ RUN ON YOUR LAPTOP</b> · in <code>intro-full-stack-demo</code> at <code>l1-1-compose</code></p>
@@ -568,7 +569,7 @@ docker compose logs backend</pre>
       <tr><th style="text-align:left;padding:3px 8px">Point at</th><th style="text-align:left;padding:3px 8px">Say</th></tr>
       <tr><td style="padding:3px 8px">"Recreated", then <code>postgres-container</code> Started</td><td style="padding:3px 8px">"Same services, new settings, so Compose replaced both containers. Now they have our names."</td></tr>
       <tr><td style="padding:3px 8px"><code>ps</code> NAME column</td><td style="padding:3px 8px">"<code>django-container</code>, <code>postgres-container</code>: the names from <code>container_name</code>, not <code>task-manager-starter-db-1</code>."</td></tr>
-      <tr><td style="padding:3px 8px">login 404</td><td style="padding:3px 8px">"Login queries the users table, so the database answered. settings.py still says HOST <code>'db'</code>: the service name still works." Seen in the dry run: the tables are still there, because a recreated container keeps the old container's data. That ends with <code>docker compose down</code> (Lab step 6).</td></tr>
+      <tr><td style="padding:3px 8px">login 401</td><td style="padding:3px 8px">"Login queries the users table, so the database answered. settings.py still says HOST <code>'db'</code>: the service name still works." Seen in the dry run: the tables are still there, because a recreated container keeps the old container's data. That ends with <code>docker compose down</code> (Lab step 6).</td></tr>
       <tr><td style="padding:3px 8px">the log</td><td style="padding:3px 8px">"Gunicorn, not runserver."</td></tr>
     </table>
     <p>Gunicorn's first log lines: <code>Starting gunicorn 27.0.1</code>, <code>Listening at: http://0.0.0.0:8000</code>, <code>Booting worker with pid: 8</code> (that's a <b>worker</b>), <code>Reloader is on</code> (that's <code>--reload</code>).</p>
@@ -577,7 +578,7 @@ docker compose logs backend</pre>
       <tr><th style="text-align:left;padding:3px 8px">They see</th><th style="text-align:left;padding:3px 8px">Fix</th></tr>
       <tr><td style="padding:3px 8px"><code>port is already allocated</code></td><td style="padding:3px 8px">Something else holds 8000/5433 (another project's containers). <code>docker ps</code>, stop it, <code>up</code> again.</td></tr>
       <tr><td style="padding:3px 8px"><code>Conflict. The container name "/postgres-container" is already in use</code></td><td style="padding:3px 8px">A leftover container with that name: <code>docker rm -f postgres-container django-container</code>.</td></tr>
-      <tr><td style="padding:3px 8px">Login prints a wall of HTML ending in <b>500</b></td><td style="padding:3px 8px">Django's debug page. Read the top: <code>relation "user_app_appuser" does not exist</code> = no tables (slide 2's <code>migrate</code> was skipped, or the volume is new). <code>docker exec django-container python manage.py migrate</code>, curl again → 404. (Seen in the dry run.)</td></tr>
+      <tr><td style="padding:3px 8px">Login prints a wall of HTML ending in <b>500</b></td><td style="padding:3px 8px">Django's debug page. Read the top: <code>relation "user_app_appuser" does not exist</code> = no tables (slide 2's <code>migrate</code> was skipped, or the volume is new). <code>docker exec django-container python manage.py migrate</code>, curl again → 401. (Seen in the dry run.)</td></tr>
       <tr><td style="padding:3px 8px">400 Bad Request</td><td style="padding:3px 8px">They typed <code>127.0.0.1</code>. ALLOWED_HOSTS is <code>['0.0.0.0','localhost']</code> → use <code>localhost</code>.</td></tr>
       <tr><td style="padding:3px 8px">Windows PowerShell curl errors</td><td style="padding:3px 8px">Use Git Bash, or Postman (POST, Body → raw JSON).</td></tr>
     </table>
@@ -685,7 +686,7 @@ DATABASES = {
 <pre class="term" style="font-size:19px;margin-top:12px"><span class="p">$</span> docker compose up -d
 <span class="o"> Container postgres-container Running
  Container django-container Recreated … Started</span>
-<span class="c"># login again: still 404</span></pre>
+<span class="c"># login again: still 401</span></pre>
     </div>
     <div>
       <span class="diff">Different from the curriculum</span>
@@ -700,7 +701,7 @@ Did you forget to import 'os'?</span></pre>
     </div>
   </div>
   <aside class="notes">
-    <p class="plan"><b>The plan:</b> Everyone makes settings.py read the database values from the environment and use the container name as HOST, then restarts. Login is still 404. We add import os so it doesn't crash.</p>
+    <p class="plan"><b>The plan:</b> Everyone makes settings.py read the database values from the environment and use the container name as HOST, then restarts. Login is still 401. We add import os so it doesn't crash.</p>
     <p><b>** CODE ALONG, about 3 minutes. **</b></p>
     <div style="border:3px solid #e03131;background:#2a1215;border-radius:8px;padding:8px 14px;margin:10px 0">
       <p style="margin:0 0 6px"><b style="color:#ff6b6b">▶ RUN ON YOUR LAPTOP</b> · in <code>intro-full-stack-demo</code> · type it, or jump:</p>
@@ -739,7 +740,7 @@ docker compose ps</pre>
  Container postgres-container Removed
  Network task-manager-starter_default Removed</span>
 <span class="p">$</span> docker compose up -d
-<span class="c"># login: </span><span class="o">"No user matching credentials" 404</span>  <span class="c">← data survived</span>
+<span class="c"># login: </span><span class="o">"No user matching credentials" 401</span>  <span class="c">← data survived</span>
 
 <span class="p">$</span> docker exec -it django-container bash
 <span class="p">root@71feccdde941:/app#</span> python manage.py makemigrations
@@ -767,7 +768,7 @@ Running migrations:
       <p style="margin:0 0 6px"><b style="color:#ff6b6b">▶ RUN ON YOUR LAPTOP</b> · in <code>intro-full-stack-demo</code></p>
       <pre style="margin:0;font-size:15px;line-height:1.5;white-space:pre-wrap">docker compose down
 docker compose up -d
-curl -s -w " %{http_code}\n" -X POST http://localhost:8000/api/v1/users/login/ -H "Content-Type: application/json" -d '{"email":"maria@example.com","password":"pw"}'   # 404
+curl -s -w " %{http_code}\n" -X POST http://localhost:8000/api/v1/users/login/ -H "Content-Type: application/json" -d '{"email":"maria@example.com","password":"pw"}'   # 401
 docker exec -it django-container bash
 python manage.py makemigrations     # No changes detected
 python manage.py migrate            # No migrations to apply.
@@ -775,13 +776,13 @@ exit</pre>
     </div>
     <table style="border-collapse:collapse;font-size:19px;margin:8px 0">
       <tr><th style="text-align:left;padding:3px 8px">Point at</th><th style="text-align:left;padding:3px 8px">Say</th></tr>
-      <tr><td style="padding:3px 8px">404 after <code>down</code> + <code>up</code></td><td style="padding:3px 8px">"<code>down</code> removed both containers. The tables are still there because they live in the <code>task_data</code> volume, not the container. That's why we kept it." Only <code>docker compose down -v</code> deletes the volume.</td></tr>
+      <tr><td style="padding:3px 8px">401 after <code>down</code> + <code>up</code></td><td style="padding:3px 8px">"<code>down</code> removed both containers. The tables are still there because they live in the <code>task_data</code> volume, not the container. That's why we kept it." Only <code>docker compose down -v</code> deletes the volume.</td></tr>
       <tr><td style="padding:3px 8px"><code>docker exec -it django-container bash</code></td><td style="padding:3px 8px">"The curriculum's way in: the container <b>name</b>. Your <code>docker compose exec backend bash</code> does the same."</td></tr>
       <tr><td style="padding:3px 8px">No changes / No migrations to apply</td><td style="padding:3px 8px">"Same as the Pokedex: models change → <code>makemigrations</code> + <code>migrate</code>, always inside the container. Today nothing changed." (Seen in the dry run.)</td></tr>
     </table>
     <ul>
       <li>Curriculum's rule: <b>"Containers are isolated environments: you must explicitly manage application state."</b></li>
-      <li>A student who cloned a lecture branch, or ran <code>down -v</code>, has an empty database: <code>migrate</code> applies everything and login goes from 500 to 404.</li>
+      <li>A student who cloned a lecture branch, or ran <code>down -v</code>, has an empty database: <code>migrate</code> applies everything and login goes from 500 to 401.</li>
     </ul>
     <p><b>If it breaks / things to expect:</b></p>
     <table style="border-collapse:collapse;font-size:18px;margin:8px 0">

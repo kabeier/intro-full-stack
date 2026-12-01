@@ -82,7 +82,7 @@
     [
         "Maria unticks the box (LOG IN) and types the <strong>wrong password</strong>.",
         "/",
-        "<code>POST users/login/</code> → <strong>404</strong>, alert <i>No user matching credentials</i>, <code>userAuth</code> returns <code>null</code>. <code>handleSubmit</code> still calls <code>navigate('/home')</code>, but the <code>useEffect</code> sees no user and bounces her back to <code>/</code>."
+        "<code>POST users/login/</code> → <strong>401</strong>, alert <i>No user matching credentials</i>, <code>userAuth</code> returns <code>null</code>. <code>handleSubmit</code> still calls <code>navigate('/home')</code>, but the <code>useEffect</code> sees no user and bounces her back to <code>/</code>."
     ],
     [
         "Maria is logged in. She types <code>localhost/</code> in the address bar.",
