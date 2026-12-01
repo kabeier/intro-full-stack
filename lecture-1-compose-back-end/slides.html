@@ -577,6 +577,7 @@ docker compose logs backend</pre>
       <tr><th style="text-align:left;padding:3px 8px">They see</th><th style="text-align:left;padding:3px 8px">Fix</th></tr>
       <tr><td style="padding:3px 8px"><code>port is already allocated</code></td><td style="padding:3px 8px">Something else holds 8000/5433 (another project's containers). <code>docker ps</code>, stop it, <code>up</code> again.</td></tr>
       <tr><td style="padding:3px 8px"><code>Conflict. The container name "/postgres-container" is already in use</code></td><td style="padding:3px 8px">A leftover container with that name: <code>docker rm -f postgres-container django-container</code>.</td></tr>
+      <tr><td style="padding:3px 8px">Login prints a wall of HTML ending in <b>500</b></td><td style="padding:3px 8px">Django's debug page. Read the top: <code>relation "user_app_appuser" does not exist</code> = no tables (slide 2's <code>migrate</code> was skipped, or the volume is new). <code>docker exec django-container python manage.py migrate</code>, curl again → 404. (Seen in the dry run.)</td></tr>
       <tr><td style="padding:3px 8px">400 Bad Request</td><td style="padding:3px 8px">They typed <code>127.0.0.1</code>. ALLOWED_HOSTS is <code>['0.0.0.0','localhost']</code> → use <code>localhost</code>.</td></tr>
       <tr><td style="padding:3px 8px">Windows PowerShell curl errors</td><td style="padding:3px 8px">Use Git Bash, or Postman (POST, Body → raw JSON).</td></tr>
     </table>

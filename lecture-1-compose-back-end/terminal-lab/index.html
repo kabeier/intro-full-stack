@@ -184,6 +184,7 @@ postgres-container   db        Up 8 seconds   0.0.0.0:5433->5432/tcp</pre>
     <p>Open <a href="http://localhost:8000/api/v1/test/" target="_blank" rel="noopener">http://localhost:8000/api/v1/test/</a> (use <b>localhost</b>, not 127.0.0.1): <code>{"connected": true}</code>. Now log in (Mac, Linux, Git Bash; on Windows you can use Postman: POST, Body → raw → JSON):</p>
     <div class="cmdwrap"><pre class="cmd"><code>curl -s -w " %{http_code}\n" -X POST http://localhost:8000/api/v1/users/login/ -H "Content-Type: application/json" -d '{"email":"maria@example.com","password":"pw"}'</code></pre><button type="button" class="copy">Copy</button></div>
 <pre class="see">"No user matching credentials" 404      ← the database answered</pre>
+    <p class="note"><b>A wall of HTML ending in 500 instead?</b> That's Django's error page. Near the top it says <code>relation "user_app_appuser" does not exist</code>: your database has no tables yet (step 0's <code>migrate</code> was skipped). Run <code>docker exec django-container python manage.py migrate</code>, then the curl again.</p>
     <p class="note">Still 404: when Compose recreates a container, the new one keeps the old one's database data. <code>settings.py</code> still says HOST <code>'db'</code>, the service name, and that still works. Check the log for Gunicorn: <code>docker compose logs backend</code> shows <code>Starting gunicorn 27.0.1</code>.</p>
   </section>
 

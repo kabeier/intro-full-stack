@@ -95,6 +95,7 @@ code .
 - `127.0.0.1:8000` → **400** (ALLOWED_HOSTS). Use `localhost`.
 - No `import os`: `NameError … Did you forget to import 'os'?`; the container exits, `ps` hides it, `ps -a` shows Exited (3). Fix the file, then `up -d`.
 - Linux: migration files made in the container are root-owned → `sudo chown -R $USER server`.
+- Login curl prints a wall of HTML + 500 = Django's debug page; the top says `relation "user_app_appuser" does not exist`. Slide 2's migrate was skipped (or a dry-run reset deleted the volume): `docker exec django-container python manage.py migrate`. (Seen in the dry run.)
 - `docker compose down -v` (or a fresh clone of a lecture branch) = empty database: login 500 "relation does not exist" → migrate. Plain `down` keeps the `task_data` volume.
 - Jumped several tags at once while the stack runs and the new code doesn't answer (e.g. sign-up still 401)? Gunicorn's `--reload` missed it: `docker compose restart backend`. (Seen in the dry run.)
 - Git Bash on Windows: `winpty docker exec -it …`. PowerShell `curl` takes different flags: use Git Bash or Postman.
