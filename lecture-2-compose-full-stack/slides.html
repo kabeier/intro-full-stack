@@ -531,14 +531,14 @@ git checkout src/pages/AuthPage.jsx</pre>
 <!-- ============ END STATE (35–37) ============ -->
 <section class="slide" data-seg="Wrap up" data-at="35">
   <h2>The end state: one public door</h2>
-  <table class="dbt">
+  <table class="dbt mini">
     <tr><th>Laptop port</th><th>Container</th><th>Does the browser need it?</th></tr>
     <tr><td class="pk"><code>80</code></td><td class="pk"><code>nginx-container</code>: React files + <code>/api/</code> proxy</td><td class="pk"><b>yes</b>: <code>http://localhost/</code></td></tr>
     <tr><td><code>8000</code></td><td><code>django-container</code> (Gunicorn)</td><td>no longer (still published, still answers)</td></tr>
     <tr><td><code>5433</code></td><td><code>postgres-container</code></td><td>no: it's for your database tools</td></tr>
+    <tr><td style="color:#8a93a3"><code>5173</code></td><td style="color:#8a93a3"><i>no React container</i>: Node only <b>builds</b> React (stage 1), then is thrown away</td><td style="color:#8a93a3">no: Nginx serves the built files</td></tr>
   </table>
   <ul class="small" style="margin-top:24px">
-    <li>Each service in its own container, talking over the Compose network by name</li>
     <li>Lecture 3 (Friday): React talks to Django through this door, with axios and <code>/api/v1/…</code></li>
   </ul>
   <p class="bottomline">Nginx serves React, proxies the API, and is the only address users need.</p>
@@ -547,6 +547,7 @@ git checkout src/pages/AuthPage.jsx</pre>
     <ul>
       <li>"Port 8000 is still in the compose file, so <code>http://localhost:8000/api/v1/test/</code> still answers. Handy for testing Django alone. The <b>browser</b> doesn't need it any more."</li>
       <li>"5433 is the database, for tools like psql or DBeaver. Lecture 1's choice so it doesn't fight a local Postgres on 5432."</li>
+      <li><b>The grey row:</b> "Where's React? The template's <code>client/Dockerfile</code> ran <code>npm run dev</code> on 5173, a container that stayed up just to serve React. Not any more. Our multi-stage Dockerfile uses Node <b>only to build</b> <code>dist/</code> (stage 1); stage 2 is Nginx, and Node is thrown away. React in production is just files, so there's nothing for a React container to run." Prove it: <code>docker compose ps</code> lists three containers, and nothing is on 5173.</li>
       <li>"Front end and back end now talk only over HTTP, the same as a real deployment."</li>
       <li>"On Friday we connect the React pages to Django: sign up, log in, tasks."</li>
     </ul>
