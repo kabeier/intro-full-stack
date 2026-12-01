@@ -52,12 +52,48 @@ rm -f server/.env
 code .</pre>
     </div>
     <p>Say: "Two lectures today. This one: the project tour, then the back end and database in Compose. Next lecture: the front end and Nginx join the same file. Tomorrow: real login, then real tasks." Press <b>T</b>.</p>
-    <p>Next slide: everyone clones the starter repo. The app is new to them; the tour comes right after.</p>
+    <p>Next slide: today's plan. Then everyone clones the starter repo; the tour comes right after.</p>
+  </aside>
+</section>
+
+<section class="slide" data-seg="Open" data-at="1">
+  <h2 class="tight">Today: same app, production-style back end</h2>
+  <div class="grid3" style="margin-top:10px">
+    <div class="card blue tight">
+      <h3>1 · Meet the class project</h3>
+      <p>Clone the starter and run it like the Pokedex</p>
+      <p>Tour the code: the API, the React pages, and what's still <b>fake</b></p>
+      <p class="muted">~12 min</p>
+    </div>
+    <div class="card green tight">
+      <h3>2 · Upgrade the Compose setup</h3>
+      <p>Official <code>postgres:15</code> image, no <code>db/</code> Dockerfile</p>
+      <p><b>Gunicorn</b> instead of <code>runserver</code></p>
+      <p>Our own <b>container names</b></p>
+      <p>Secrets out of the code, into <code>.env</code></p>
+      <p class="muted">~18 min</p>
+    </div>
+    <div class="card red tight">
+      <h3>3 · What happens next?</h3>
+      <p>One change to the setup, you predict the result</p>
+      <p class="muted">5 min</p>
+    </div>
+  </div>
+  <p class="bottomline">By the end: the same two containers, run the way production runs them, with no password in your code.</p>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> Say the three parts of today in one minute so nobody is surprised: a tour of the new class project, then four upgrades to the Compose file they already know, then the activity.</p>
+    <table style="border-collapse:collapse;font-size:19px;margin:8px 0">
+      <tr><th style="text-align:left;padding:3px 8px">Point at</th><th style="text-align:left;padding:3px 8px">Say</th></tr>
+      <tr><td style="padding:3px 8px">Blue card</td><td style="padding:3px 8px">"The Task app is brand new: made for this unit. Its Docker setup is your Pokedex setup, so it runs the same way. First we tour it."</td></tr>
+      <tr><td style="padding:3px 8px">Green card</td><td style="padding:3px 8px">"Django and Postgres already talk. Today we change <b>how</b> they run: the official database image, a production server, fixed names, and the password moves out of the code."</td></tr>
+      <tr><td style="padding:3px 8px">Red card</td><td style="padding:3px 8px">"At the end you predict what breaks when one line changes. That's how you'll debug your own Compose files."</td></tr>
+      <tr><td style="padding:3px 8px">Bottom line</td><td style="padding:3px 8px">"Next lecture: React and Nginx join the same file."</td></tr>
+    </table>
   </aside>
 </section>
 
 <!-- ============ THE CLASS PROJECT + WHAT IS NEW (1–16) ============ -->
-<section class="slide" data-seg="The class project" data-at="1">
+<section class="slide" data-seg="The class project" data-at="2">
   <h2 class="tight">Get the starter code</h2>
   <div class="cols wide-left">
     <div>
@@ -260,7 +296,7 @@ class AllTasks(<b class="new">UserView</b>):
       <tr><td style="padding:3px 8px"><code>CreateUser</code>, top of views.py</td><td style="padding:3px 8px">"Look: <code>IsAuthenticated</code> on sign-up. You need a token to get a token. We'll hit that wall in Lecture 3 and fix it. Keep it in mind."</td></tr>
     </table>
     <p>Students used <code>curl</code> in Back-End. "This week the caller is React, not curl."</p>
-    <p><b>Optional, if your stack is up</b> (slide 2): show the sign-up wall for real.</p>
+    <p><b>Optional, if your stack is up</b> (slide 3): show the sign-up wall for real.</p>
     <div style="border:3px solid #e03131;background:#2a1215;border-radius:8px;padding:8px 14px;margin:10px 0">
       <p style="margin:0 0 6px"><b style="color:#ff6b6b">▶ RUN ON YOUR LAPTOP</b> · in <code>intro-full-stack-demo</code> at <code>l1-0-start</code></p>
       <pre style="margin:0;font-size:15px;line-height:1.5;white-space:pre-wrap">curl -s -w " %{http_code}\n" -X POST http://localhost:8000/api/v1/users/create/ -H "Content-Type: application/json" -d '{"email":"maria@example.com","password":"pw"}'
@@ -580,7 +616,7 @@ docker compose logs backend</pre>
       <tr><th style="text-align:left;padding:3px 8px">They see</th><th style="text-align:left;padding:3px 8px">Fix</th></tr>
       <tr><td style="padding:3px 8px"><code>port is already allocated</code></td><td style="padding:3px 8px">Something else holds 8000/5433 (another project's containers). <code>docker ps</code>, stop it, <code>up</code> again.</td></tr>
       <tr><td style="padding:3px 8px"><code>Conflict. The container name "/postgres-container" is already in use</code></td><td style="padding:3px 8px">A leftover container with that name: <code>docker rm -f postgres-container django-container</code>.</td></tr>
-      <tr><td style="padding:3px 8px">Login prints a wall of HTML ending in <b>500</b></td><td style="padding:3px 8px">Django's debug page. Read the top: <code>relation "user_app_appuser" does not exist</code> = no tables (slide 2's <code>migrate</code> was skipped, or the volume is new). <code>docker exec django-container python manage.py migrate</code>, curl again → 401. (Seen in the dry run.)</td></tr>
+      <tr><td style="padding:3px 8px">Login prints a wall of HTML ending in <b>500</b></td><td style="padding:3px 8px">Django's debug page. Read the top: <code>relation "user_app_appuser" does not exist</code> = no tables (slide 3's <code>migrate</code> was skipped, or the volume is new). <code>docker exec django-container python manage.py migrate</code>, curl again → 401. (Seen in the dry run.)</td></tr>
       <tr><td style="padding:3px 8px">400 Bad Request</td><td style="padding:3px 8px">They typed <code>127.0.0.1</code>. ALLOWED_HOSTS is <code>['0.0.0.0','localhost']</code> → use <code>localhost</code>.</td></tr>
       <tr><td style="padding:3px 8px">Windows PowerShell curl errors</td><td style="padding:3px 8px">Use Git Bash, or Postman (POST, Body → raw JSON).</td></tr>
     </table>
@@ -743,7 +779,7 @@ Running migrations:
       <p><code>-it</code> = interactive + a terminal, so you can type in it</p>
       <p><code>bash</code> = the command: a shell. The prompt changes: you're inside</p>
       <h3 style="margin-top:12px">Nothing to do?</h3>
-      <p>You migrated on slide 2. The tables live in the <code>task_data</code> volume, so <code>down</code> didn't touch them</p>
+      <p>You migrated on slide 3. The tables live in the <code>task_data</code> volume, so <code>down</code> didn't touch them</p>
     </div>
   </div>
   <p class="bottomline">New models later? This is where you run <code>makemigrations</code> + <code>migrate</code>.</p>

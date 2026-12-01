@@ -64,27 +64,28 @@ code .
 | Slide (~min) | Do | Say |
 |---|---|---|
 | 1 (0) | Press T | "Tour of the class project first, then the back end + database in Compose." |
-| 2 (1) | Paste the starter link in chat. `docker compose up -d --build` → `docker compose exec backend python manage.py makemigrations` → `... migrate` → browser `localhost:8000/api/v1/test/` | "Brand-new app, same Docker setup as the Pokedex. Start it now; we tour while it builds." |
-| 3 (3) | Diagram: red bar first, then left to right | "Today two separate halves. By Friday one app, three containers." |
-| 4 (4) | VS Code: expand `client/src`, `db/`, `server/`, `docker-compose.yml` | "The Pokedex setup plus a client folder. services/ is empty." |
-| 5 (6) | `settings.py`, `urls.py` | "authtoken, AppUser, HOST 'db', the password written in the file, the test endpoint." |
-| 6 (8) | `user_app/views.py` + `task_app/views.py`; optional sign-up curl → 401 | "UserView protects everything. request.user.tasks = only hers. CreateUser needs a token: Lecture 3." |
-| 7 (10) | `router.jsx`, `App.jsx`, the two pages | "App holds user and shares it with the Outlet context." |
-| 8 (12) | 2nd terminal: `cd client && npm run dev`; fake sign-up, Console shows the password, add a task, refresh → gone | "Every fake line becomes a real request by Friday." Ctrl+C when done. |
-| 9 (14) | Walk the table | "You know this file. Only these rows change. The task_data volume stays." |
-| 10 (16) | Type the Dockerfile, or `git reset --hard l1-1-compose`; delete `db/` | "Gunicorn instead of runserver." |
-| 11 (18) | Show `docker-compose.yml` | Read both yellow tags neutrally (no `version:`; `cp_user`). Point at the kept `task_data` volume. |
-| 12 (20) | — | image, container_name, `sh -c`, `task_api.wsgi`, `--bind`, `--reload`. |
-| 13 (22) | `docker compose up -d --build` → `ps` → test → login curl **401** → `logs backend` | "Recreated with our names. Still 401 "No user matching credentials": the data came along. Gunicorn in the log." |
-| 14 (25) | Type `server/.env` (no `.env.example` exists yet at `l1-1`; or `printf 'POSTGRES_DB=task_db\nPOSTGRES_USER=cp_user\nPOSTGRES_PASSWORD=password\n' > server/.env`); add `env_file` ×2 | `git status`: .env must not be listed. |
-| 15 (28) | `git reset --hard l1-2-env` (or type); `docker compose up -d`; login still 401 | `import os` (yellow tag). HOST 'db' → 'postgres-container'. |
-| 16 (31) | `docker compose down` → `up -d` → login **401** → `docker exec -it django-container bash` → makemigrations (*No changes detected*) → migrate (*No migrations to apply.*) → exit | "down removed the containers, not the volume. Migrations always run inside the container." |
-| 17 (33) | `activity-what-happens/`, 5 min. One change per card, predict the login result | "Which line of today's files decided it?" |
-| 18 (38) | — | "Three things that differ." Keep it running for Lecture 2. |
-| 19 (39) | Homework | Same list as Lecture 2's last slide. |
+| 2 (1) | Point at the three cards, left to right | "Tour, four upgrades to the file you know, then you predict what breaks." |
+| 3 (2) | Paste the starter link in chat. `docker compose up -d --build` → `docker compose exec backend python manage.py makemigrations` → `... migrate` → browser `localhost:8000/api/v1/test/` | "Brand-new app, same Docker setup as the Pokedex. Start it now; we tour while it builds." |
+| 4 (3) | Diagram: red bar first, then left to right | "Today two separate halves. By Friday one app, three containers." |
+| 5 (4) | VS Code: expand `client/src`, `db/`, `server/`, `docker-compose.yml` | "The Pokedex setup plus a client folder. services/ is empty." |
+| 6 (6) | `settings.py`, `urls.py` | "authtoken, AppUser, HOST 'db', the password written in the file, the test endpoint." |
+| 7 (8) | `user_app/views.py` + `task_app/views.py`; optional sign-up curl → 401 | "UserView protects everything. request.user.tasks = only hers. CreateUser needs a token: Lecture 3." |
+| 8 (10) | `router.jsx`, `App.jsx`, the two pages | "App holds user and shares it with the Outlet context." |
+| 9 (12) | 2nd terminal: `cd client && npm run dev`; fake sign-up, Console shows the password, add a task, refresh → gone | "Every fake line becomes a real request by Friday." Ctrl+C when done. |
+| 10 (14) | Walk the table | "You know this file. Only these rows change. The task_data volume stays." |
+| 11 (16) | Type the Dockerfile, or `git reset --hard l1-1-compose`; delete `db/` | "Gunicorn instead of runserver." |
+| 12 (18) | Show `docker-compose.yml` | Read both yellow tags neutrally (no `version:`; `cp_user`). Point at the kept `task_data` volume. |
+| 13 (20) | — | image, container_name, `sh -c`, `task_api.wsgi`, `--bind`, `--reload`. |
+| 14 (22) | `docker compose up -d --build` → `ps` → test → login curl **401** → `logs backend` | "Recreated with our names. Still 401 "No user matching credentials": the data came along. Gunicorn in the log." |
+| 15 (25) | Type `server/.env` (no `.env.example` exists yet at `l1-1`; or `printf 'POSTGRES_DB=task_db\nPOSTGRES_USER=cp_user\nPOSTGRES_PASSWORD=password\n' > server/.env`); add `env_file` ×2 | `git status`: .env must not be listed. |
+| 16 (28) | `git reset --hard l1-2-env` (or type); `docker compose up -d`; login still 401 | `import os` (yellow tag). HOST 'db' → 'postgres-container'. |
+| 17 (31) | `docker compose down` → `up -d` → login **401** → `docker exec -it django-container bash` → makemigrations (*No changes detected*) → migrate (*No migrations to apply.*) → exit | "down removed the containers, not the volume. Migrations always run inside the container." |
+| 18 (33) | `activity-what-happens/`, 5 min. One change per card, predict the login result | "Which line of today's files decided it?" |
+| 19 (38) | — | "Three things that differ." Keep it running for Lecture 2. |
+| 20 (39) | Homework | Same list as Lecture 2's last slide. |
 
 ### Time checks
-- **~min 14:** tour done. Running late? Skip the live `npm run dev` on slide 8 (the table says it all).
+- **~min 14:** tour done. Running late? Skip the live `npm run dev` on slide 9 (the table says it all).
 - **~min 25:** `docker compose up` done. Still building? Do slide 14 (.env) while it builds.
 - **~min 31:** settings done. Running late? Activity = the 6 core cards. Not done: `git reset --hard l1-2-env && (test -f server/.env || cp server/.env.example server/.env) && docker compose up -d`.
 
