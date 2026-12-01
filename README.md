@@ -7,7 +7,7 @@ Lecture site for Code Platoon Phase II, **06 Full-Stack**: Docker Compose (Postg
 
 | Day | Lecture | Slides | Lab | Activity |
 |---|---|---|---|---|
-| Thu Dec 3 | 1 The class project + Docker Compose (19 slides) | `lecture-1-compose-back-end/slides.html` | `terminal-lab/` | `activity-which-file/` |
+| Thu Dec 3 | 1 The class project + Docker Compose (19 slides) | `lecture-1-compose-back-end/slides.html` | `terminal-lab/` | `activity-what-happens/` |
 | Thu Dec 3 | 2 Docker Compose full stack (17) | `lecture-2-compose-full-stack/slides.html` | `terminal-lab/` | `activity-who-answers/` |
 | Fri Dec 4 | 3 Full-stack authentication (17) | `lecture-3-authentication/slides.html` | `terminal-lab/` | `activity-logged-in-or-bounced/` |
 | Fri Dec 4 | 4 Full-stack CRUD (16) | `lecture-4-crud/slides.html` | `terminal-lab/` | `activity-what-comes-back/` |

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Which File? · Full-Stack</title>
+<title>What Happens Next? · Full-Stack</title>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
   :root { --paper:#f4f6f9; --grid:#dce3ee; --ink:#1b2230; --muted:#5b6577; --blue:#2552c9; --green:#13795b; --red:#c8372d; --sticky:#ffe76a; }
@@ -28,7 +28,7 @@
   .q small { display: block; font: 400 clamp(20px, 2vw, 28px)/1.45 'Atkinson Hyperlegible', sans-serif; margin-top: 18px; }
   code { font: 600 .9em 'JetBrains Mono', monospace; }
   .a { margin-top: 30px; background: #fff; border-left: 10px solid var(--green); padding: 18px 24px; font-size: clamp(20px, 2vw, 28px); line-height: 1.4; display: none; }
-  .a b { display: block; font: 800 clamp(28px, 3vw, 42px) 'Bricolage Grotesque', sans-serif; color: var(--green); }
+  .a b.ans { display: block; font: 800 clamp(28px, 3vw, 42px) 'Bricolage Grotesque', sans-serif; color: var(--green); }
   .card.revealed .a { display: block; }
   footer { padding: 0 36px 18px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font: 500 14px 'JetBrains Mono'; color: var(--muted); }
   footer button { font: 700 16px 'Atkinson Hyperlegible'; padding: 10px 18px; border-radius: 8px; border: 2px solid var(--ink); background: #fff; cursor: pointer; }
@@ -38,17 +38,17 @@
 </head>
 <body>
 <header>
-  <h1>Which file?</h1>
+  <h1>What happens next?</h1>
   <span class="count" id="count"></span>
 </header>
 <div class="bank" id="bank">
   <!-- One button per possible answer. A card's answer must match a button's text exactly. -->
-  <button type="button">settings.py</button><button type="button">user_app/views.py</button><button type="button">task_app/views.py</button><button type="button">router.jsx</button><button type="button">AuthForm.jsx</button><button type="button">HomePage.jsx</button><button type="button">docker-compose.yml</button>
-  <span class="legend">then say it: REAL today, or FAKE until Lecture 3 / 4?</span>
+  <button type="button">WORKS</button><button type="button">500: NO TABLES</button><button type="button">500: CAN'T REACH POSTGRES</button><button type="button">CAN'T CONNECT TO DJANGO</button><button type="button">DJANGO CONTAINER STOPS</button>
+  <span class="legend">start: the end of today · then Maria logs in: <code>curl … /api/v1/users/login/</code> · WORKS = <code>"No user matching credentials" 401</code></span>
 </div>
 <div class="stagearea">
   <div class="card" id="card">
-    <div class="who">The Task app, as it is right now… · which file does it, in chat on "go"</div>
+    <div class="who">One change to the Compose setup, then Maria logs in… · what does she see? In chat on "go"</div>
     <div class="q" id="q"></div>
     <div class="a" id="a"></div>
   </div>
@@ -61,54 +61,54 @@
   // [situation, answer, why]
   const Q = [
     [
-        "Maria types any email and any password, clicks <b>CREATE ACCOUNT</b>, and lands on /home.",
-        "AuthForm.jsx",
-        "<b style='display:inline;font-size:inherit;color:#c8372d'>FAKE.</b> <code>handleSubmit</code> calls <code>setUser(userDict.email)</code> and <code>navigate('/home/')</code>. No request is sent. Real in Lecture 3."
+        "Sam runs <code>docker compose down</code>, then <code>docker compose up -d</code>.",
+        "WORKS",
+        "The tables live in the <code>task_data</code> <b>volume</b>, not the container. <code>down</code> removes containers and the network; named volumes stay."
     ],
     [
-        "A request to <code>/api/v1/tasks/</code> with no token gets <b>401</b>.",
-        "user_app/views.py",
-        "<b style='display:inline;font-size:inherit;color:#13795b'>REAL.</b> <code>UserView</code> sets <code>TokenAuthentication</code> + <code>IsAuthenticated</code>. The task views inherit it from there."
+        "Sam changes <code>settings.py</code> to <code>'HOST': 'localhost'</code>.",
+        "500: CAN'T REACH POSTGRES",
+        "Log: <code>Connection refused</code>. Inside a container, <code>localhost</code> is <b>that container</b>. Postgres is in another one: use its <b>container name</b>, <code>postgres-container</code>."
     ],
     [
-        "Sam can only ever see <b>his own</b> tasks, never Maria's.",
-        "task_app/views.py",
-        "<b style='display:inline;font-size:inherit;color:#13795b'>REAL.</b> <code>request.user.tasks.all()</code>: Django finds the user from the token, then only that user's tasks."
+        "Sam changes the backend's ports to <code>\"8001:8000\"</code> and runs <code>up -d</code>. Maria still uses <code>localhost:8000</code>.",
+        "CAN'T CONNECT TO DJANGO",
+        "<code>curl: (7) Failed to connect to localhost port 8000</code>. <b>HOST:CONTAINER</b>: the laptop side moved to 8001. <code>localhost:8001</code> works."
     ],
     [
-        "Every new user's page shows the same task: <b>Code some more</b>.",
-        "HomePage.jsx",
-        "<b style='display:inline;font-size:inherit;color:#c8372d'>FAKE.</b> <code>useState([{id:1, title:\"Code some more\"}])</code>. Real tasks come from Django in Lecture 4."
+        "Sam deletes the <code>env_file</code> lines from the <b>backend</b> service only, then <code>up -d</code>.",
+        "500: CAN'T REACH POSTGRES",
+        "Log: <code>fe_sendauth: no password supplied</code>. <code>env_file</code> loads <code>.env</code> into <b>one</b> container. Django's <code>os.environ.get('POSTGRES_PASSWORD')</code> is now <code>None</code>."
     ],
     [
-        "The address <code>/home</code> shows HomePage.",
-        "router.jsx",
-        "<b style='display:inline;font-size:inherit;color:#13795b'>REAL.</b> <code>createBrowserRouter</code>: <code>path:\"home\"</code> under the <code>/</code> route that renders App."
+        "Sam runs <code>docker compose down -v</code>, then <code>docker compose up -d</code>.",
+        "500: NO TABLES",
+        "Log: <code>relation \"user_app_appuser\" does not exist</code>. <code>-v</code> also deletes the <code>task_data</code> volume: a brand-new, empty database. Fix: <code>migrate</code> inside the container."
     ],
     [
-        "Django finds the database at <code>db</code>, port 5432.",
-        "settings.py",
-        "<b style='display:inline;font-size:inherit;color:#13795b'>REAL.</b> <code>DATABASES</code> HOST <code>'db'</code>, the service name, like the Pokedex. Today it becomes <code>'postgres-container'</code>, the name from <code>container_name</code>."
+        "Sam deletes <code>import os</code> from the top of <code>settings.py</code> and saves.",
+        "DJANGO CONTAINER STOPS",
+        "<code>NameError: name 'os' is not defined</code>. <code>--reload</code> restarts, the import fails, Gunicorn exits. <code>docker compose ps</code> shows only <code>postgres-container</code>. Fix the file, then <code>up -d</code>."
     ],
     [
-        "One command starts Django and Postgres together, Postgres first.",
-        "docker-compose.yml",
-        "<b style='display:inline;font-size:inherit;color:#13795b'>REAL.</b> <code>docker compose up -d --build</code>, the Pokedex setup. Today the backend's <code>command:</code> swaps runserver for Gunicorn."
+        "Sam changes the command to <code>gunicorn task_api.wsgi --bind 127.0.0.1:8000 --reload</code> and runs <code>up -d</code>.",
+        "CAN'T CONNECT TO DJANGO",
+        "<code>curl: (56) Connection reset by peer</code>. 127.0.0.1 only listens <b>inside</b> the container, so the port mapping can't get in. <code>0.0.0.0</code> = every interface."
     ],
     [
-        "Signing up needs a token, but you only get a token by signing up.",
-        "user_app/views.py",
-        "<b style='display:inline;font-size:inherit;color:#13795b'>REAL, and a bug.</b> <code>CreateUser</code> has <code>IsAuthenticated</code>. Sign-up gets 401 until we open it in Lecture 3."
+        "Sam edits the message in the <code>LogIn</code> view to <code>\"Wrong email or password\"</code> and saves. No restart.",
+        "WORKS",
+        "Maria sees the <b>new</b> message, still 401. The <code>./server:/app</code> volume shows the edit to the container and <code>--reload</code> restarts the worker: <code>Worker reloading: /app/user_app/views.py modified</code>."
     ],
     [
-        "Maria clicks <b>Log Out</b>. The email disappears but she stays on /home.",
-        "HomePage.jsx",
-        "<b style='display:inline;font-size:inherit;color:#c8372d'>FAKE.</b> The button only runs <code>setUser(null)</code>. Real logout (delete the token, leave /home) in Lecture 3."
+        "Sam changes <code>POSTGRES_PASSWORD</code> in <code>.env</code> to <code>supersecret</code> and runs <code>up -d</code>.",
+        "500: CAN'T REACH POSTGRES",
+        "Log: <code>password authentication failed for user \"cp_user\"</code>. Postgres reads <code>POSTGRES_*</code> only on its <b>first</b> start. The volume still has the old password; Django now sends the new one."
     ],
     [
-        "Bonus: the database password, <code>'password'</code>, is written where GitHub will see it.",
-        "settings.py",
-        "<b style='display:inline;font-size:inherit;color:#13795b'>REAL, and today's fix.</b> <code>DATABASES</code> <code>'PASSWORD': 'password'</code>. It becomes <code>os.environ.get('POSTGRES_PASSWORD')</code>, filled from <code>server/.env</code>."
+        "Bonus: Sam changes the <b>db</b> ports to <code>\"5434:5432\"</code> and runs <code>up -d</code>.",
+        "WORKS",
+        "Django talks to Postgres <b>inside</b> the network on the right side, 5432, which didn't change. Only TablePlus on the laptop moves to 5434."
     ]
   ]
   let i = 0
@@ -117,7 +117,7 @@
   function draw() {
     $('#card').classList.remove('revealed')
     $('#q').innerHTML = Q[i][0]
-    $('#a').innerHTML = `<b>${Q[i][1]}</b>${Q[i][2]}`
+    $('#a').innerHTML = `<b class="ans">${Q[i][1]}</b>${Q[i][2]}`
     $('#count').textContent = `${i + 1} / ${Q.length}`
     btns.forEach((s) => s.className = '')
   }

@@ -587,26 +587,9 @@ docker compose logs backend</pre>
   </aside>
 </section>
 
-<!-- ============ ACTIVITY (25–30) · then .env + settings (30–34) ============ -->
-<section class="slide activity" data-seg="Activity: Which file?" data-at="25">
-  <h2>Activity: Which file?</h2>
-  <div class="countdown" data-sec="300"></div>
-  <ol class="steps">
-    <li>Something happens in the Task app</li>
-    <li>In chat on "go": the <b>file</b> that makes it happen</li>
-    <li>Then: is that line <b>real</b> today, or <b>fake</b>?</li>
-  </ol>
-  <p class="muted small" style="margin-top:24px">Page: activity-which-file/</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> Activity: a behavior of the Task app appears, and everyone names the file that does it, and whether it's real or fake right now. It ties the tour to the compose file we just started.</p>
-    <p>5 minutes: about 30 seconds a card; the first 6 are the core set. Space reveals; click the file chat voted for most to show right/wrong.</p>
-    <p>Run it while slow laptops finish <code>docker compose up --build</code>.</p>
-    <p>The one idea to repeat: <b>"React fakes it today; Django already does it for real. This week we connect them."</b></p>
-    <p>Answers are also in your Notes (teacher guide).</p>
-  </aside>
-</section>
 
-<section class="slide" data-seg="Your terminal: .env" data-at="30">
+
+<section class="slide" data-seg="Your terminal: .env" data-at="25">
   <span class="lab">YOUR TERMINAL · Lab step 4</span>
   <div class="cols">
     <div>
@@ -668,7 +651,7 @@ git reset --hard l1-2-env</pre>
   </aside>
 </section>
 
-<section class="slide" data-seg="Your terminal: settings.py" data-at="32">
+<section class="slide" data-seg="Your terminal: settings.py" data-at="28">
   <span class="lab">YOUR TERMINAL · Lab step 5</span>
   <div class="cols wide-left">
     <div>
@@ -734,8 +717,8 @@ docker compose ps</pre>
   </aside>
 </section>
 
-<!-- ============ MIGRATIONS (34–37) ============ -->
-<section class="slide" data-seg="Your terminal: migrations" data-at="34">
+<!-- ============ MIGRATIONS (31–33) ============ -->
+<section class="slide" data-seg="Your terminal: migrations" data-at="31">
   <span class="lab">YOUR TERMINAL · Lab step 6</span>
   <div class="cols wide-left">
 <pre class="term" style="font-size:18px"><span class="p">$</span> docker compose down
@@ -798,8 +781,38 @@ exit</pre>
   </aside>
 </section>
 
-<!-- ============ DOCS (37–39) ============ -->
-<section class="slide" data-seg="Wrap up" data-at="37">
+<!-- ============ ACTIVITY (33–38) ============ -->
+<section class="slide activity" data-seg="Activity: What happens next?" data-at="33">
+  <h2>Activity: What happens next?</h2>
+  <div class="countdown" data-sec="300"></div>
+  <ol class="steps">
+    <li>Sam makes <b>one change</b> to today's Compose setup</li>
+    <li>Then Maria logs in. In chat on "go": <b>WORKS</b>, <b>500: NO TABLES</b>, <b>500: CAN'T REACH POSTGRES</b>, <b>CAN'T CONNECT TO DJANGO</b> or <b>DJANGO CONTAINER STOPS</b></li>
+    <li>Then: <b>which line</b> of today's files decided it?</li>
+  </ol>
+  <p class="muted small" style="margin-top:24px">Page: activity-what-happens/</p>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> Activity: each card makes one small change to the files we just built (volume, HOST, ports, bind, env_file, import os, .env), and everyone predicts what the login curl shows. The reveal names the Compose rule behind it.</p>
+    <p>5 minutes: about 30 seconds a card; the first 6 are the core set. Space reveals; click the outcome chat voted for most to show right/wrong. Every outcome was run for real in the dry run.</p>
+    <table style="border-collapse:collapse;font-size:18px;margin:8px 0">
+      <tr><th style="text-align:left;padding:3px 8px">Card</th><th style="text-align:left;padding:3px 8px">Answer</th><th style="text-align:left;padding:3px 8px">The rule</th></tr>
+      <tr><td style="padding:3px 8px">1 down, up</td><td style="padding:3px 8px">WORKS</td><td style="padding:3px 8px">data lives in the volume</td></tr>
+      <tr><td style="padding:3px 8px">2 HOST localhost</td><td style="padding:3px 8px">500: CAN'T REACH POSTGRES</td><td style="padding:3px 8px">localhost = its own container</td></tr>
+      <tr><td style="padding:3px 8px">3 ports 8001:8000</td><td style="padding:3px 8px">CAN'T CONNECT TO DJANGO</td><td style="padding:3px 8px">left = laptop side</td></tr>
+      <tr><td style="padding:3px 8px">4 no env_file on backend</td><td style="padding:3px 8px">500: CAN'T REACH POSTGRES</td><td style="padding:3px 8px">env_file is per container</td></tr>
+      <tr><td style="padding:3px 8px">5 down -v</td><td style="padding:3px 8px">500: NO TABLES</td><td style="padding:3px 8px">-v deletes the volume → migrate</td></tr>
+      <tr><td style="padding:3px 8px">6 no import os</td><td style="padding:3px 8px">DJANGO CONTAINER STOPS</td><td style="padding:3px 8px">NameError, Gunicorn exits</td></tr>
+      <tr><td style="padding:3px 8px">7 bind 127.0.0.1</td><td style="padding:3px 8px">CAN'T CONNECT TO DJANGO</td><td style="padding:3px 8px">0.0.0.0 = reachable through the port</td></tr>
+      <tr><td style="padding:3px 8px">8 edit a view, save</td><td style="padding:3px 8px">WORKS (new message)</td><td style="padding:3px 8px">bind mount + --reload</td></tr>
+      <tr><td style="padding:3px 8px">9 new password in .env</td><td style="padding:3px 8px">500: CAN'T REACH POSTGRES</td><td style="padding:3px 8px">POSTGRES_* read on first start only</td></tr>
+      <tr><td style="padding:3px 8px">10 bonus: db 5434:5432</td><td style="padding:3px 8px">WORKS</td><td style="padding:3px 8px">Django uses the right side, 5432</td></tr>
+    </table>
+    <p>Answers are also in your Notes (teacher guide).</p>
+  </aside>
+</section>
+
+<!-- ============ DOCS (38–40) ============ -->
+<section class="slide" data-seg="Wrap up" data-at="38">
   <h2 class="tight">Three things that differ, and the docs have the rest</h2>
   <div class="cols" style="grid-template-columns:1.75fr 1fr">
     <table class="dbt mini cmdt">

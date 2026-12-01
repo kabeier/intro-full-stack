@@ -58,7 +58,7 @@ rm -f server/.env
 code .
 ```
 - Ports 8000, 5433 and 5173 free (see Setup step 1).
-- Tabs: deck, Lab 1, `activity-which-file/`, VS Code, a terminal with a big font, a 2nd terminal for `npm run dev`.
+- Tabs: deck, Lab 1, `activity-what-happens/`, VS Code, a terminal with a big font, a 2nd terminal for `npm run dev`.
 
 ### Per slide
 | Slide (~min) | Do | Say |
@@ -76,17 +76,17 @@ code .
 | 11 (18) | Show `docker-compose.yml` | Read both yellow tags neutrally (no `version:`; `cp_user`). Point at the kept `task_data` volume. |
 | 12 (20) | — | image, container_name, `sh -c`, `task_api.wsgi`, `--bind`, `--reload`. |
 | 13 (22) | `docker compose up -d --build` → `ps` → test → login curl **401** → `logs backend` | "Recreated with our names. Still 401 "No user matching credentials": the data came along. Gunicorn in the log." |
-| 14 (25) | Activity, 5 min (while slow laptops build) | "React fakes it today; Django already does it for real." |
-| 15 (30) | Type `server/.env` (no `.env.example` exists yet at `l1-1`; or `printf 'POSTGRES_DB=task_db\nPOSTGRES_USER=cp_user\nPOSTGRES_PASSWORD=password\n' > server/.env`); add `env_file` ×2 | `git status`: .env must not be listed. |
-| 16 (32) | `git reset --hard l1-2-env` (or type); `docker compose up -d`; login still 401 | `import os` (yellow tag). HOST 'db' → 'postgres-container'. |
-| 17 (34) | `docker compose down` → `up -d` → login **401** → `docker exec -it django-container bash` → makemigrations (*No changes detected*) → migrate (*No migrations to apply.*) → exit | "down removed the containers, not the volume. Migrations always run inside the container." |
-| 18 (37) | — | "Three things that differ." Keep it running for Lecture 2. |
+| 14 (25) | Type `server/.env` (no `.env.example` exists yet at `l1-1`; or `printf 'POSTGRES_DB=task_db\nPOSTGRES_USER=cp_user\nPOSTGRES_PASSWORD=password\n' > server/.env`); add `env_file` ×2 | `git status`: .env must not be listed. |
+| 15 (28) | `git reset --hard l1-2-env` (or type); `docker compose up -d`; login still 401 | `import os` (yellow tag). HOST 'db' → 'postgres-container'. |
+| 16 (31) | `docker compose down` → `up -d` → login **401** → `docker exec -it django-container bash` → makemigrations (*No changes detected*) → migrate (*No migrations to apply.*) → exit | "down removed the containers, not the volume. Migrations always run inside the container." |
+| 17 (33) | `activity-what-happens/`, 5 min. One change per card, predict the login result | "Which line of today's files decided it?" |
+| 18 (38) | — | "Three things that differ." Keep it running for Lecture 2. |
 | 19 (39) | Homework | Same list as Lecture 2's last slide. |
 
 ### Time checks
 - **~min 14:** tour done. Running late? Skip the live `npm run dev` on slide 8 (the table says it all).
-- **~min 25:** `docker compose up` done. Still building? Start the activity while it builds.
-- **~min 34:** settings done. If not: `git reset --hard l1-2-env && (test -f server/.env || cp server/.env.example server/.env) && docker compose up -d`.
+- **~min 25:** `docker compose up` done. Still building? Do slide 14 (.env) while it builds.
+- **~min 31:** settings done. Running late? Activity = the 6 core cards. Not done: `git reset --hard l1-2-env && (test -f server/.env || cp server/.env.example server/.env) && docker compose up -d`.
 
 ### Things to expect
 - `port is already allocated`: something holds 8000 or 5433, usually the Pokedex. `docker compose down` in that folder (its data stays in its volume).
