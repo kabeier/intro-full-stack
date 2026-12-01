@@ -563,6 +563,7 @@ git checkout src/pages/AuthPage.jsx</pre>
       <p>✔ A <b>multi-stage</b> build: Node builds <code>dist/</code>, then is thrown away</p>
       <p>✔ <b>Nginx</b> serves the React files</p>
       <p>✔ Nginx sends <code>/api/</code> to Django: <b>one door</b>, <code>http://localhost/</code></p>
+      <p>✔ Django on <b>Gunicorn</b> (Lecture 1) now sits <b>behind</b> Nginx</p>
       <p>✔ All three containers in one Compose file</p>
     </div>
     <table class="dbt mini">
@@ -576,7 +577,7 @@ git checkout src/pages/AuthPage.jsx</pre>
   <aside class="notes">
     <p class="plan"><b>The plan:</b> One-minute recap: what we built today, and the three reasons React and Django still don't talk.</p>
     <ul>
-      <li><b>Left card:</b> "React and Django now live behind the same door. <code>localhost/api/v1/test/</code> already reaches Django through Nginx."</li>
+      <li><b>Left card:</b> "Gunicorn came in Lecture 1; today it stopped being the front door. Nginx answers the browser and hands <code>/api/</code> to Gunicorn on <code>backend:8000</code>. React and Django now live behind the same door. <code>localhost/api/v1/test/</code> already reaches Django through Nginx."</li>
       <li><b>Row 1:</b> "Open <code>AuthForm.jsx</code>: submit logs the email and password and calls <code>setUser</code>. No request leaves the browser. axios is in <code>package.json</code>, but nothing uses it yet."</li>
       <li><b>Row 2:</b> "Django protects the tasks. Without a token: <code>curl localhost/api/v1/tasks/</code> → 401 'Authentication credentials were not provided.' Lecture 3 logs in, saves the token, and sends it with every request."</li>
       <li><b>Row 3:</b> "<code>HomePage.jsx</code> starts with one hard-coded task. Add one, refresh, it's gone. Lecture 4 reads and writes them in Postgres."</li>
