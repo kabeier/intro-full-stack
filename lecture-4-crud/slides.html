@@ -47,6 +47,50 @@
   .hop:not(:last-child)::after { content: '→'; position: absolute; right: -32px; top: 40%; font: 700 34px var(--mono); color: #1b2230; }
   .hop.b { border-color: #5b6577; } .hop.n { border-color: #2552c9; } .hop.d { border-color: #13795b; } .hop.g { border-color: #8a4fc9; }
   .back { margin-top: 34px; font: 600 25px var(--mono); background: #fff; border: 2px dashed #5b6577; border-radius: 8px; padding: 12px 16px; }
+  /* CRUD practice slides (crud-lab.js) */
+  .slide.crud { padding: 56px 64px 40px; }
+  .cl-head { display: flex; align-items: center; gap: 24px; margin-bottom: 14px; }
+  .cl-head h2 { font-size: 44px; margin: 0; }
+  .slide.crud .countdown { position: static; margin: 0 0 0 auto; font-size: 38px; padding: 2px 16px; border-width: 3px; border-radius: 10px; display: flex; align-items: center; gap: 12px; }
+  .slide.crud .countdown::after { font-size: 14px; display: inline; }
+  .crudlab { display: grid; grid-template-columns: 0.92fr 1.08fr; gap: 26px; flex: 1; min-height: 0; }
+  .cl-left, .cl-right { display: flex; flex-direction: column; min-height: 0; }
+  .cl-app { background: #fff; border: 3px solid #1b2230; border-radius: 12px; padding: 12px 18px; margin-bottom: 12px; }
+  .cl-apphead { font: 700 26px var(--display); display: flex; align-items: baseline; gap: 10px; }
+  .cl-apphead span { margin-left: auto; font: 600 15px var(--mono); color: #fff; background: #8a4fc9; padding: 2px 8px; border-radius: 6px; }
+  .cl-app p { font-size: 19px; margin: 4px 0 6px; color: var(--muted); max-width: none; }
+  .cl-list { list-style: none; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .cl-list li { font-size: 19px; margin: 0; padding: 4px 12px; border: 2px solid var(--grid); border-radius: 20px; background: #f7f9fc; }
+  .cl-list li span { color: var(--muted); }
+  .cl-list li.new { border-color: #13795b; background: #e3f6ee; font-weight: 700; }
+  .cl-list li.gone { text-decoration: line-through; color: #c8372d; border-color: #f0b4ae; }
+  .cl-list li.cl-empty { border-style: dashed; color: var(--muted); }
+  .cl-lbl { font: 700 19px var(--mono); margin: 0 0 6px; max-width: none; }
+  .cl-lbl span { font: 400 17px var(--body); color: var(--muted); margin-left: 6px; }
+  .cl-dj { font-size: 17px; line-height: 1.42; padding: 16px 20px; }
+  .cl-dj b { color: #ffe76a; }
+  .cl-code { font: 17px/1.45 var(--mono); background: #1b2230; color: #e9edf5; border: 3px solid #2552c9; border-radius: 10px; padding: 12px 16px; height: 250px; resize: none; tab-size: 2; outline: none; }
+  .cl-code:focus { border-color: #ffe76a; }
+  .cl-btns { display: flex; gap: 10px; margin: 10px 0; }
+  .cl-btns button { font: 700 18px var(--body); padding: 8px 16px; border-radius: 8px; border: 2px solid #1b2230; background: #fff; cursor: pointer; }
+  .cl-btns .cl-run { background: #13795b; border-color: #13795b; color: #fff; }
+  .cl-btns .cl-ans { margin-left: auto; color: var(--muted); border-color: var(--grid); font-weight: 400; }
+  .cl-out { background: #fff; border: 2px solid var(--grid); border-radius: 10px; padding: 8px 12px; font: 15px/1.45 var(--mono); height: 170px; overflow: auto; }
+  .cl-out > div { margin-bottom: 3px; word-break: break-word; }
+  .cl-out code { font-size: 14px; }
+  .cl-muted { color: var(--muted); font-family: var(--body); font-size: 17px; }
+  .cl-body { color: #8a4fc9; } .cl-tok { color: #13795b; } .cl-notok { color: #c8372d; font-weight: 700; }
+  .cl-res.s2 b { color: #13795b; } .cl-res.s3 b { color: #b07800; } .cl-res.s4 b, .cl-res.s5 b { color: #c8372d; }
+  .cl-alert { color: #8a4fc9; } .cl-err { color: #c8372d; font-weight: 700; } .cl-ret { color: #1b2230; }
+  .cl-hinttxt { font: 18px var(--body); }
+  .cl-result { margin-top: 10px; border-radius: 10px; padding: 8px 12px; min-height: 100px; border: 2px dashed var(--grid); }
+  .cl-result.ok { border: 3px solid #13795b; background: #e3f6ee; }
+  .cl-result.no { border: 3px solid #c8372d; background: #fdecea; }
+  .cl-checks { display: flex; flex-wrap: wrap; gap: 4px 14px; font: 600 16px var(--body); }
+  .cl-checks .y { color: #13795b; } .cl-checks .n { color: #c8372d; }
+  .cl-big { font: 800 26px var(--display); color: #13795b; margin-top: 4px; }
+  .cl-why { font-size: 18px; margin-top: 4px; }
+  .cl-code, .cl-dj, .cl-out, .cl-out code, .cl-code:focus { font-variant-ligatures: none; font-feature-settings: 'liga' 0, 'calt' 0; }
 </style>
 </head>
 <body data-minutes="40">
@@ -66,7 +110,7 @@
 docker compose up -d
 cd client &amp;&amp; npm run watcher     # leave this terminal running</pre>
     </div>
-    <p>Tabs: this deck, <b>Lab 4</b> page, the activity page, <code>http://localhost/home</code> with <b>DevTools open on Network</b> (filter <b>Fetch/XHR</b>). VS Code on the demo folder.</p>
+    <p>Tabs: this deck, <b>Lab 4</b> page, <code>http://localhost/home</code> with <b>DevTools open on Network</b> (filter <b>Fetch/XHR</b>). VS Code on the demo folder. The four <b>Your turn</b> activities are slides 8, 10, 13, 15 of this deck: students open the deck on their own laptop.</p>
     <p>Say: "This morning, Lecture 3, Maria got a token. This afternoon she uses it for everything." Press <b>T</b>.</p>
   </aside>
 </section>
@@ -92,7 +136,7 @@ cd client &amp;&amp; npm run watcher     # leave this terminal running</pre>
 </section>
 
 <!-- ============ THE MAP (3–7) ============ -->
-<section class="slide diagram" data-seg="The map" data-at="3">
+<section class="slide diagram" data-seg="The map" data-at="2">
   <img src="../diagrams/FW4-01-crud-map.png" alt="Every button is one request, then one state update. The UI only changes after Django says yes; there is no refetch, we update the tasks array ourselves. Five columns: button, utilities.jsx function, request, what Django says, state in HomePage. Row 1: open /home, getTasks(), GET tasks/, 200 with an array, useState(useLoaderData()). Row 2: Create, createTask(), POST tasks/, 201 with id, title and user, addTask adds the task to the array. Row 3: Edit then Submit, updateTask(), PUT tasks/5/, 200 with id, title and user, updateTask swaps it in with map. Row 4: Delete, deleteTask(), DELETE tasks/5/, 200 with the string has been deleted, rmTask removes it with filter.">
   <div class="src">diagrams/FW4-01-crud-map.tldr</div>
   <aside class="notes">
@@ -110,7 +154,7 @@ cd client &amp;&amp; npm run watcher     # leave this terminal running</pre>
   </aside>
 </section>
 
-<section class="slide" data-seg="The map" data-at="5">
+<section class="slide" data-seg="The map" data-at="4">
   <h2>Five task endpoints, already in Django</h2>
   <table class="dbt">
     <tr><th>Request</th><th>Django view</th><th>Comes back</th><th>Used by</th></tr>
@@ -133,7 +177,7 @@ cd client &amp;&amp; npm run watcher     # leave this terminal running</pre>
   </aside>
 </section>
 
-<section class="slide" data-seg="Your terminal: start" data-at="7">
+<section class="slide" data-seg="Your terminal: start" data-at="6">
   <span class="lab">YOUR TERMINAL · Lab step 0</span>
   <h2>Start where Lecture 3 ended</h2>
   <div class="cols wide-left">
@@ -175,7 +219,7 @@ cd client &amp;&amp; npm run watcher     # leave this terminal running</pre>
 </section>
 
 <!-- ============ READ (9–15) ============ -->
-<section class="slide" data-seg="Read: GET all tasks" data-at="9">
+<section class="slide" data-seg="Read: GET all tasks" data-at="8">
   <span class="lab">YOUR TERMINAL · Lab step 1</span>
   <h2>Read: a loader fetches her tasks before the page draws</h2>
   <div class="cols">
@@ -229,7 +273,7 @@ const [tasks, setTasks] = useState(<span class="p">useLoaderData()</span>)</pre>
   </aside>
 </section>
 
-<section class="slide" data-seg="Read: GET all tasks" data-at="12">
+<section class="slide" data-seg="Read: GET all tasks" data-at="11">
   <h2>Why a loader? The data is there before the page draws</h2>
   <div class="cols">
     <div class="card blue tight">
@@ -265,8 +309,23 @@ const [tasks, setTasks] = useState(<span class="p">useLoaderData()</span>)</pre>
   </aside>
 </section>
 
+<section class="slide crud" data-seg="Activity R: Read" data-at="13">
+  <div class="cl-head"><h2>Your turn · R · Read</h2><div class="countdown" data-sec="180"></div></div>
+  <div class="crudlab" data-lab="read"></div>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> Students practise the step we just did on a new fake app: they read the Django view, write the one axios line, press Run, and get a ✔ when Django answers the right way.</p>
+    <p><b>** ACTIVITY, about 3 minutes. **</b> Students open the deck on their own laptop at <b>slide 8</b>: <code>kabeier.github.io/intro-full-stack/lecture-4-crud/slides.html#8</code> (paste it in chat). Click the countdown to start it.</p>
+    <p><b>How it works:</b> the editor is real; <b>▶ Run</b> (or Ctrl+Enter) calls their function. The request goes to a <b>fake Django in the page</b> that answers exactly like our task API (tested on the real stack: same status codes and bodies). The fake app on the left reacts the way our React code would. The checklist turns green, and there's a second hidden run with other input, so a hard-coded id doesn't pass.</p>
+    <p><b>Answer</b> (the Answer button fills it in): <code>let response = await api.get("movies/")</code></p>
+    <p><b>Show a wrong one first</b> (type it on your screen, Run, read the red line):</p>
+    <table style="border-collapse:collapse;font-size:15px;margin:6px 0"><tr><th style="text-align:left;padding:3px 8px;border-bottom:1px solid #34405a">Type</th><th style="text-align:left;padding:3px 8px;border-bottom:1px solid #34405a">What comes back (same as real Django)</th></tr><tr><td style="padding:3px 8px;border-bottom:1px solid #34405a;vertical-align:top"><code>await axios.get("/api/v1/movies/")</code></td><td style="padding:3px 8px;border-bottom:1px solid #34405a">401 "Authentication credentials were not provided.": plain axios has no token. That's why we made <code>api</code>.</td></tr><tr><td style="padding:3px 8px;border-bottom:1px solid #34405a;vertical-align:top"><code>await api.get("/api/v1/movies/")</code></td><td style="padding:3px 8px;border-bottom:1px solid #34405a">404: <code>api</code> already adds /api/v1/, so this asks for /api/v1/api/v1/movies/</td></tr><tr><td style="padding:3px 8px;border-bottom:1px solid #34405a;vertical-align:top"><code>api.get("movies/")  (no await)</code></td><td style="padding:3px 8px;border-bottom:1px solid #34405a">"Not yet": response is a Promise, <code>response.status</code> is undefined → returns []</td></tr><tr><td style="padding:3px 8px;border-bottom:1px solid #34405a;vertical-align:top"><code>return response</code></td><td style="padding:3px 8px;border-bottom:1px solid #34405a">"You returned the whole response. The list is response.data."</td></tr></table>
+    <p>Say: "Same three lines as getTasks. Only the path changes: read it from urls.py, after <code>api/v1/</code>."</p>
+    <p>Code is saved in their browser (per activity). <b>Reset</b> puts the starting code and data back.</p>
+  </aside>
+</section>
+
 <!-- ============ CREATE (15–18) ============ -->
-<section class="slide" data-seg="Create: POST" data-at="15">
+<section class="slide" data-seg="Create: POST" data-at="16">
   <div class="toprow"><span class="lab">YOUR TERMINAL · Lab step 2</span></div>
   <h2>Create: send the title, add what Django sends back</h2>
   <div class="cols">
@@ -320,8 +379,23 @@ const handleSubmit = <span class="p">async</span>(e) =&gt; {
   </aside>
 </section>
 
+<section class="slide crud" data-seg="Activity C: Create" data-at="19">
+  <div class="cl-head"><h2>Your turn · C · Create</h2><div class="countdown" data-sec="180"></div></div>
+  <div class="crudlab" data-lab="create"></div>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> Students practise the step we just did on a new fake app: they read the Django view, write the one axios line, press Run, and get a ✔ when Django answers the right way.</p>
+    <p><b>** ACTIVITY, about 3 minutes. **</b> Students open the deck on their own laptop at <b>slide 10</b>: <code>kabeier.github.io/intro-full-stack/lecture-4-crud/slides.html#10</code> (paste it in chat). Click the countdown to start it.</p>
+    <p><b>How it works:</b> the editor is real; <b>▶ Run</b> (or Ctrl+Enter) calls their function. The request goes to a <b>fake Django in the page</b> that answers exactly like our task API (tested on the real stack: same status codes and bodies). The fake app on the left reacts the way our React code would. The checklist turns green, and there's a second hidden run with other input, so a hard-coded id doesn't pass.</p>
+    <p><b>Answer</b> (the Answer button fills it in): <code>let response = await api.post("recipes/", recipeObj)</code></p>
+    <p><b>Show a wrong one first</b> (type it on your screen, Run, read the red line):</p>
+    <table style="border-collapse:collapse;font-size:15px;margin:6px 0"><tr><th style="text-align:left;padding:3px 8px;border-bottom:1px solid #34405a">Type</th><th style="text-align:left;padding:3px 8px;border-bottom:1px solid #34405a">What comes back (same as real Django)</th></tr><tr><td style="padding:3px 8px;border-bottom:1px solid #34405a;vertical-align:top"><code>await api.post("recipes", recipeObj)</code></td><td style="padding:3px 8px;border-bottom:1px solid #34405a">500 RuntimeError "…doesn't end in a slash… can't redirect… while maintaining POST data". Same as real Django.</td></tr><tr><td style="padding:3px 8px;border-bottom:1px solid #34405a;vertical-align:top"><code>await api.post("recipes/")</code></td><td style="padding:3px 8px;border-bottom:1px solid #34405a">400 {"name": ["This field is required."]}: no body</td></tr><tr><td style="padding:3px 8px;border-bottom:1px solid #34405a;vertical-align:top"><code>await api.post("recipes/", "Tacos")</code></td><td style="padding:3px 8px;border-bottom:1px solid #34405a">500 AttributeError "'str' object has no attribute 'copy'": the view calls request.data.copy()</td></tr><tr><td style="padding:3px 8px;border-bottom:1px solid #34405a;vertical-align:top"><code>await api.get("recipes/")</code></td><td style="padding:3px 8px;border-bottom:1px solid #34405a">200, but it's the list: "Method is POST" is red, and the page adds nothing</td></tr></table>
+    <p>Say: "The 2nd argument is the body. Django's view reads it as <code>request.data</code> and answers 201 with the new id."</p>
+    <p>Code is saved in their browser (per activity). <b>Reset</b> puts the starting code and data back.</p>
+  </aside>
+</section>
+
 <!-- ============ UPDATE (18–23) ============ -->
-<section class="slide" data-seg="Update: PUT" data-at="18">
+<section class="slide" data-seg="Update: PUT" data-at="22">
   <div class="toprow"><span class="lab">YOUR TERMINAL · Lab step 3</span><span class="diffcur">Different from the curriculum <span>· the import line: <code>editTask</code> isn't exported, and <code>updateTask</code> is already the prop's name</span></span></div>
   <h2>Update: PUT the edited title to that task's URL</h2>
   <div class="cols">
@@ -381,7 +455,7 @@ const editTaskHandle = <span class="p">async</span>() =&gt; {
   </aside>
 </section>
 
-<section class="slide" data-seg="Update: PUT" data-at="21">
+<section class="slide" data-seg="Update: PUT" data-at="24">
   <h2>When Django says no, the page doesn't change</h2>
   <div class="cols">
     <div>
@@ -420,8 +494,23 @@ const editTaskHandle = <span class="p">async</span>() =&gt; {
   </aside>
 </section>
 
+<section class="slide crud" data-seg="Activity U: Update" data-at="26">
+  <div class="cl-head"><h2>Your turn · U · Update</h2><div class="countdown" data-sec="180"></div></div>
+  <div class="crudlab" data-lab="update"></div>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> Students practise the step we just did on a new fake app: they read the Django view, write the one axios line, press Run, and get a ✔ when Django answers the right way.</p>
+    <p><b>** ACTIVITY, about 3 minutes. **</b> Students open the deck on their own laptop at <b>slide 13</b>: <code>kabeier.github.io/intro-full-stack/lecture-4-crud/slides.html#13</code> (paste it in chat). Click the countdown to start it.</p>
+    <p><b>How it works:</b> the editor is real; <b>▶ Run</b> (or Ctrl+Enter) calls their function. The request goes to a <b>fake Django in the page</b> that answers exactly like our task API (tested on the real stack: same status codes and bodies). The fake app on the left reacts the way our React code would. The checklist turns green, and there's a second hidden run with other input, so a hard-coded id doesn't pass.</p>
+    <p><b>Answer</b> (the Answer button fills it in): <code>let response = await api.put(`songs/${songObj.id}/`, songObj)</code></p>
+    <p><b>Show a wrong one first</b> (type it on your screen, Run, read the red line):</p>
+    <table style="border-collapse:collapse;font-size:15px;margin:6px 0"><tr><th style="text-align:left;padding:3px 8px;border-bottom:1px solid #34405a">Type</th><th style="text-align:left;padding:3px 8px;border-bottom:1px solid #34405a">What comes back (same as real Django)</th></tr><tr><td style="padding:3px 8px;border-bottom:1px solid #34405a;vertical-align:top"><code>await api.put("songs/2/", songObj)</code></td><td style="padding:3px 8px;border-bottom:1px solid #34405a">Passes the first run, then "Works for any input" is red: the hidden 2nd run uses id 3</td></tr><tr><td style="padding:3px 8px;border-bottom:1px solid #34405a;vertical-align:top"><code>await api.put('songs/${songObj.id}/', songObj)</code></td><td style="padding:3px 8px;border-bottom:1px solid #34405a">404: single quotes don't fill in <code>${…}</code>. Use backticks.</td></tr><tr><td style="padding:3px 8px;border-bottom:1px solid #34405a;vertical-align:top"><code>await api.put(`songs/${songObj.id}`, songObj)</code></td><td style="padding:3px 8px;border-bottom:1px solid #34405a">500 RuntimeError: no trailing slash</td></tr><tr><td style="padding:3px 8px;border-bottom:1px solid #34405a;vertical-align:top"><code>await api.post(`songs/${songObj.id}/`, songObj)</code></td><td style="padding:3px 8px;border-bottom:1px solid #34405a">405 {"detail": "Method \"POST\" not allowed."}: the view only has def put</td></tr></table>
+    <p>Say: "Which song? The <b>URL</b> says. What changes? The <b>body</b> says."</p>
+    <p>Code is saved in their browser (per activity). <b>Reset</b> puts the starting code and data back.</p>
+  </aside>
+</section>
+
 <!-- ============ DELETE (23–26) ============ -->
-<section class="slide" data-seg="Delete: DELETE" data-at="23">
+<section class="slide" data-seg="Delete: DELETE" data-at="29">
   <span class="lab">YOUR TERMINAL · Lab step 4</span>
   <h2>Delete: Django answers 200 with a sentence</h2>
   <div class="cols">
@@ -475,8 +564,23 @@ const editTaskHandle = <span class="p">async</span>() =&gt; {
   </aside>
 </section>
 
+<section class="slide crud" data-seg="Activity D: Delete" data-at="31">
+  <div class="cl-head"><h2>Your turn · D · Delete</h2><div class="countdown" data-sec="180"></div></div>
+  <div class="crudlab" data-lab="delete"></div>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> Students practise the step we just did on a new fake app: they read the Django view, write the one axios line, press Run, and get a ✔ when Django answers the right way.</p>
+    <p><b>** ACTIVITY, about 3 minutes. **</b> Students open the deck on their own laptop at <b>slide 15</b>: <code>kabeier.github.io/intro-full-stack/lecture-4-crud/slides.html#15</code> (paste it in chat). Click the countdown to start it.</p>
+    <p><b>How it works:</b> the editor is real; <b>▶ Run</b> (or Ctrl+Enter) calls their function. The request goes to a <b>fake Django in the page</b> that answers exactly like our task API (tested on the real stack: same status codes and bodies). The fake app on the left reacts the way our React code would. The checklist turns green, and there's a second hidden run with other input, so a hard-coded id doesn't pass.</p>
+    <p><b>Answer</b> (the Answer button fills it in): <code>let response = await api.delete(`pets/${petId}/`)</code></p>
+    <p><b>Show a wrong one first</b> (type it on your screen, Run, read the red line):</p>
+    <table style="border-collapse:collapse;font-size:15px;margin:6px 0"><tr><th style="text-align:left;padding:3px 8px;border-bottom:1px solid #34405a">Type</th><th style="text-align:left;padding:3px 8px;border-bottom:1px solid #34405a">What comes back (same as real Django)</th></tr><tr><td style="padding:3px 8px;border-bottom:1px solid #34405a;vertical-align:top"><code>await api.delete("pets/")</code></td><td style="padding:3px 8px;border-bottom:1px solid #34405a">405 {"detail": "Method \"DELETE\" not allowed."}: no id in the URL</td></tr><tr><td style="padding:3px 8px;border-bottom:1px solid #34405a;vertical-align:top"><code>await api.delete(`pets/${petId}`)</code></td><td style="padding:3px 8px;border-bottom:1px solid #34405a">500 RuntimeError: no trailing slash</td></tr><tr><td style="padding:3px 8px;border-bottom:1px solid #34405a;vertical-align:top"><code>await api.delete("pets/3/")</code></td><td style="padding:3px 8px;border-bottom:1px solid #34405a">First run passes; the hidden 2nd run (id 1) goes red</td></tr><tr><td style="padding:3px 8px;border-bottom:1px solid #34405a;vertical-align:top"><code>await api.delete(`pets/${petId}/`) twice</code></td><td style="padding:3px 8px;border-bottom:1px solid #34405a">The 2nd delete of the same pet: 500 DoesNotExist (as in the real app)</td></tr></table>
+    <p>The alert line shows Django's sentence: <code>"Biscuit has been deleted"</code>, and the fake app crosses Biscuit out.</p>
+    <p>Code is saved in their browser (per activity). <b>Reset</b> puts the starting code and data back.</p>
+  </aside>
+</section>
+
 <!-- ============ USER SCOPING (26–29) ============ -->
-<section class="slide" data-seg="Only her tasks" data-at="26">
+<section class="slide" data-seg="Only her tasks" data-at="34">
   <h2>Every request carries Maria's token, so Django only touches her tasks</h2>
   <div class="cols">
     <div>
@@ -521,26 +625,8 @@ class ATask(UserView):
   </aside>
 </section>
 
-<!-- ============ ACTIVITY (29–35) ============ -->
-<section class="slide activity" data-seg="Activity: What comes back?" data-at="29">
-  <h2>Activity: What comes back?</h2>
-  <div class="countdown" data-sec="360"></div>
-  <ol class="steps">
-    <li>A request appears: who sends it, method, URL, body</li>
-    <li>In chat on "go": the <b>status</b> and the <b>body</b></li>
-    <li>Then: which line of code decides it?</li>
-  </ol>
-  <p class="muted small" style="margin-top:24px">Page: activity-what-comes-back/ · Maria owns tasks 1 and 2 · Sam just signed up</p>
-  <aside class="notes">
-    <p class="plan"><b>The plan:</b> Activity: a task request appears, and everyone answers with the status code and what comes back.</p>
-    <p>About 30 seconds a card; the first 6 are the core set. Space reveals; click the button chat voted for most to show right/wrong.</p>
-    <p>Every answer was checked on the real stack. Cards 7–9 are the scoping slide. Card 10 is a bonus (deleting the same task twice → 500).</p>
-    <p>Answers are also in your Notes (Full-Stack Lectures - Teacher Guide).</p>
-  </aside>
-</section>
-
 <!-- ============ WRAP (35–40) ============ -->
-<section class="slide" data-seg="Wrap up" data-at="35">
+<section class="slide" data-seg="Wrap up" data-at="36">
   <h2>One click, the whole stack</h2>
   <div class="chain">
     <div class="hop b"><h3>Browser</h3><div class="box">React in dist/</div><p>Maria clicks <b>Create</b></p><p><code>POST /api/v1/tasks/</code> + <code>Authorization: Token …</code></p><div class="lec">today: the request</div></div>
@@ -617,6 +703,7 @@ class ATask(UserView):
     })
   })
 </script>
+<script src="crud-lab.js?v=1"></script>
 <script src="../shared/deck.js?v=1"></script>
 </body>
 </html>

@@ -208,7 +208,7 @@ Tabs: deck, Lab 2, `activity-who-answers/`, VS Code on the demo folder, a browse
 ### Before class
 - In `intro-full-stack-demo`: `git reset --hard l3-5-user-flow` · `docker compose up -d` · `cd client && npm run watcher` (leave running).
 - Browser at `http://localhost/home`, logged in as **maria@example.com**. Maria has no tasks in the database yet (only the hard-coded "Code some more"). DevTools open on **Network**, filter **Fetch/XHR**.
-- Tabs: deck, Lab 4, `activity-what-comes-back/`, VS Code on the demo folder.
+- Tabs: deck, Lab 4, VS Code on the demo folder. The four "Your turn" activities are inside the deck (slides 8, 10, 13, 15): students open the deck on their own laptop at that slide.
 - Behind at any step: `git reset --hard <tag>`. The watcher rebuilds; refresh.
 
 ### Per slide
@@ -216,20 +216,23 @@ Tabs: deck, Lab 2, `activity-who-answers/`, VS Code on the demo folder, a browse
 |---|---|---|---|
 | 1 | 0 | Press T | "This morning Maria got a token; now she uses it for everything." |
 | 2 | 1 | Show "Code some more" in HomePage.jsx; Create "Test" → no Network row; refresh → gone | "Django never heard about it." |
-| 3 | 3 | FW4-01: read one row left to right | "The UI only changes after Django says yes. No refetch." |
-| 4 | 5 | Open task_app/urls.py + views.py | "All five need a token; we already send it." |
-| 5 | 7 | Students: `docker compose up -d`, `npm run watcher`, log in, Network open | "Edit, save, refresh, look at Network." |
-| 6 | 9 | getTasks + loader + useLoaderData (or `git reset --hard l4-1-get`) | the loader runs before HomePage draws |
-| 7 | 12 | Refresh; click the `tasks/` row → Headers (Authorization) → Response `[]` | no loading flash; `[]` is right for a new user |
-| 8 | 15 | createTask + handleSubmit (or `l4-2-create`); create "Buy milk", "Walk the dog"; refresh | 201 + the task with a real id; we add it ourselves |
-| 9 | 18 | updateTask + editTaskHandle (or `l4-3-update`); edit to "Buy oat milk"; refresh | yellow line: `updateTask as editTask`, different from the curriculum |
-| 10 | 21 | Create with an empty box; edit to empty | 400; alert `[object Object]`; real message in Network → Response |
-| 11 | 23 | deleteTask + deleteTaskHandle (or `l4-4-delete`); delete "Walk the dog"; refresh | 200 with a sentence, so the `=== 200` check works |
-| 12 | 26 | Log Out → create sam@example.com → empty list → add a task → back to Maria | "The token decides whose tasks." |
-| 13 | 29 | Activity, 6 min, click the countdown | status + body in chat |
-| 14 | 35 | Walk Browser → Nginx → Gunicorn/Django → Postgres and back | "Real full-stack development." |
-| 15 | 37 | Click the three docs tabs | "Nobody memorizes this." |
-| 16 | 38 | Homework (same as Lecture 3) | P1 auth, P2 CRUD in their portfolio project |
+| 3 | 2 | FW4-01: read one row left to right | "The UI only changes after Django says yes. No refetch." |
+| 4 | 4 | Open task_app/urls.py + views.py | "All five need a token; we already send it." |
+| 5 | 6 | Students: `docker compose up -d`, `npm run watcher`, log in, Network open | "Edit, save, refresh, look at Network." |
+| 6 | 8 | getTasks + loader + useLoaderData (or `git reset --hard l4-1-get`) | the loader runs before HomePage draws |
+| 7 | 11 | Refresh; click the `tasks/` row → Headers (Authorization) → Response `[]` | no loading flash; `[]` is right for a new user |
+| 8 | 13 | **Your turn R** (Movie Night): paste `kabeier.github.io/intro-full-stack/lecture-4-crud/slides.html#8` in chat; click the 3:00 countdown; show one wrong try (plain `axios` → 401) | "Read the path in urls.py. Run until it's all green." |
+| 9 | 16 | createTask + handleSubmit (or `l4-2-create`); create "Buy milk", "Walk the dog"; refresh | 201 + the task with a real id; we add it ourselves |
+| 10 | 19 | **Your turn C** (Recipe Box): `#10`; show `"recipes"` without the slash → 500 | "The 2nd argument is the body." |
+| 11 | 22 | updateTask + editTaskHandle (or `l4-3-update`); edit to "Buy oat milk"; refresh | yellow line: `updateTask as editTask`, different from the curriculum |
+| 12 | 24 | Create with an empty box; edit to empty | 400; alert `[object Object]`; real message in Network → Response |
+| 13 | 26 | **Your turn U** (Road Trip Playlist): `#13`; show `"songs/2/"` hard-coded → last check red | "The URL says which; the body says what." |
+| 14 | 29 | deleteTask + deleteTaskHandle (or `l4-4-delete`); delete "Walk the dog"; refresh | 200 with a sentence, so the `=== 200` check works |
+| 15 | 31 | **Your turn D** (Pet Adoption): `#15`; show `"pets/"` → 405 | "No body; the id is in the URL." |
+| 16 | 34 | Log Out → create sam@example.com → empty list → add a task → back to Maria | "The token decides whose tasks." |
+| 17 | 36 | Walk Browser → Nginx → Gunicorn/Django → Postgres and back | "Real full-stack development." |
+| 18 | 37 | Click the three docs tabs | "Nobody memorizes this." |
+| 19 | 38 | Homework (same as Lecture 3) | P1 auth, P2 CRUD in their portfolio project |
 
 ### Time checks
 - Slide 8 (Create) by 15, slide 11 (Delete) by 23, activity by 29.
