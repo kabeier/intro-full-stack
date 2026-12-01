@@ -74,6 +74,7 @@ cd task-manager-starter
 docker compose up -d --build
 docker compose exec backend python manage.py makemigrations
 docker compose exec backend python manage.py migrate</code></pre><button type="button" class="copy">Copy</button></div>
+<p class="note"><b>"port is already allocated"?</b> Stop whatever holds 5433/8000, then run <code>docker compose down</code> before <code>docker compose up -d --build</code> again. Skip the <code>down</code> and <code>migrate</code> fails with <code>failed to resolve host 'db'</code> (the failed try left the db container off the network).</p>
 <pre class="see"> Container task-manager-starter-db-1 Healthy        ← Compose waits for the healthcheck
  Container task-manager-starter-backend-1 Started
 …

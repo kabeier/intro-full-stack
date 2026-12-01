@@ -90,6 +90,7 @@ code .
 
 ### Things to expect
 - `port is already allocated`: something holds 8000 or 5433, usually the Pokedex. `docker compose down` in that folder (its data stays in its volume).
+- After a failed `up`, then a good one: db says Healthy, but `migrate` fails with `failed to resolve host 'db'`. The db container was left with no network. `docker compose down`, then `up -d`, then migrate. (Seen in the dry run.)
 - `Conflict … container name "/postgres-container" already in use`: `docker rm -f postgres-container django-container`.
 - `127.0.0.1:8000` → **400** (ALLOWED_HOSTS). Use `localhost`.
 - No `import os`: `NameError … Did you forget to import 'os'?`; the container exits, `ps` hides it, `ps -a` shows Exited (3). Fix the file, then `up -d`.

@@ -105,6 +105,7 @@ docker compose exec backend python manage.py migrate
       <tr><td style="padding:3px 8px">"Compose waits for the database to be <b>Healthy</b>, then starts Django. Migrations run inside the backend container, like always."</td></tr>
       <tr><td style="padding:3px 8px">"Still running the Pokedex? It holds 8000 and 5433. <code>docker compose down</code> there first (your Pokedex data stays in its volume)."</td></tr>
     </table>
+    <p><b>Seen in the dry run:</b> <code>up</code> fails with "port is already allocated" (something else on 5433/8000) → stop it → <code>up</code> again → db says Healthy, but <code>migrate</code> fails with <code>failed to resolve host 'db'</code>. The failed first try left the db container with no network. Fix: <code>docker compose down</code>, then <code>docker compose up -d</code>, then migrate.</p>
     <p>Behind later? The <code>start</code> branch of the class code is the same code.</p>
   </aside>
 </section>
