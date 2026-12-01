@@ -181,13 +181,14 @@ Tabs: deck, Lab 2, `activity-who-answers/`, VS Code on the demo folder, a browse
 | 8 (14) | Console + Application | setItem / getItem / removeItem("hi") | "Survives a refresh. XSS: never store secrets." |
 | 9 (16) | AuthForm.jsx → browser | `git show l2-2-compose-nginx:server/user_app/views.py > server/user_app/views.py`; Create Account → `[object Object]`; Network create/ → 401 | "Why 401? Next slide." |
 | 10 (18) | views.py → browser | `git reset --hard l3-2-auth`; sign up maria@example.com → /home; Application → token; F5 → email gone | "Open view vs authenticated view." |
-| 11 (22) | diagram | left to right | "The loader asks Django 'who is this?' first." |
-| 12 (23) | 3 files → browser | `git reset --hard l3-3-loader`; F5 keeps Welcome; Network users/ → Authorization header | "There's the key card on its way." |
-| 13 (27) | utilities + HomePage | `git reset --hard l3-4-logout`; Log Out → token gone, still /home | "Logged out but still on /home: last step." |
-| 14 (29) | App.jsx → browser | `git reset --hard l3-5-user-flow`; Log Out → /; type /home → /; log in → /home; type / → /home; wrong password → alert, / | "React guards screens, Django guards data." |
-| 15 (32) | activity | 6 cards (+ bonus if time) | "Which URL, and which function decided?" |
-| 16 (38) | docs | DRF TokenAuthentication; Router loader; axios validateStatus | "Nobody memorizes this." |
-| 17 (39) | deck | homework | Same slide as Lecture 4. |
+| 11 (22) | deck | NEW: loaders, what / when / read it / why (useEffect bounces to / and back; a loader doesn't) | "useEffect runs after the first draw. A loader runs before it." |
+| 12 (25) | diagram | left to right | "The loader asks Django 'who is this?' first." |
+| 13 (26) | 3 files → browser | `git reset --hard l3-3-loader`; F5 keeps Welcome; Network users/ → Authorization header | "There's the key card on its way." |
+| 14 (29) | utilities + HomePage | `git reset --hard l3-4-logout`; Log Out → token gone, still /home | "Logged out but still on /home: last step." |
+| 15 (31) | App.jsx → browser | `git reset --hard l3-5-user-flow`; Log Out → /; type /home → /; log in → /home; type / → /home; wrong password → alert, / | "React guards screens, Django guards data." |
+| 16 (33) | activity | 5 min: the 6 core cards (bonus only if time) | "Which URL, and which function decided?" |
+| 17 (38) | docs | DRF TokenAuthentication; Router loader; axios validateStatus | "Nobody memorizes this." |
+| 18 (39) | deck | homework | Same slide as Lecture 4. |
 
 ### Time checks
 - Slide 10 not done by ~min 24: skip the F5 demo on slide 10 (slide 12 shows it).

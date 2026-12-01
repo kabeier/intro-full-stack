@@ -454,7 +454,55 @@ class LogIn(APIView):
 </section>
 
 <!-- ============ STAY LOGGED IN (22–27) ============ -->
-<section class="slide diagram" data-seg="Confirming the user" data-at="22">
+<section class="slide" data-seg="Confirming the user" data-at="22">
+  <h2>New tool: a loader gets the answer before the page draws</h2>
+  <div class="cols" style="grid-template-columns: 1fr 1fr; gap:32px">
+    <table class="dbt small">
+      <tr><th colspan="2">A loader (React Router)</th></tr>
+      <tr><td><b>What</b></td><td>a function you give a <b>route</b>:<br><code>loader: userConfirmation</code></td></tr>
+      <tr><td><b>When</b></td><td>the router runs it <b>first</b>, on every load of that route, and <b>waits</b> (it can be <code>async</code>)</td></tr>
+      <tr><td><b>Then</b></td><td>it draws the route's <code>element</code></td></tr>
+      <tr><td><b>Read it</b></td><td><code>useLoaderData()</code> = what the loader <b>returned</b></td></tr>
+      <tr><td><b>Needs</b></td><td><code>createBrowserRouter</code> + <code>RouterProvider</code> (we have both)</td></tr>
+    </table>
+    <div>
+      <div class="card red tight">
+        <h3>F5 on /home with <code>useEffect</code></h3>
+        <p>1. App draws: <code>user = null</code></p>
+        <p>2. useEffect asks Django</p>
+        <p>3. "No user" → jumps to <b>/</b> (login page)</p>
+        <p>4. Answer arrives → back to <b>/home</b></p>
+      </div>
+      <div class="card green tight" style="margin-top:14px">
+        <h3>F5 on /home with a <b>loader</b></h3>
+        <p>1. Loader asks Django, router <b>waits</b></p>
+        <p>2. App draws: <code>user = "maria@example.com"</code></p>
+        <p>Stays on <b>/home</b>. No jump.</p>
+      </div>
+    </div>
+  </div>
+  <p class="bottomline">useEffect runs <b>after</b> the first draw. A loader runs <b>before</b> it.</p>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> Teach loaders before we use one: what a loader is, when it runs, how the component reads its answer, and why it beats useEffect for "who is logged in?".</p>
+    <p><b>** TEACH, about 3 minutes. ** New to the class</b>: they haven't used loaders before. Next lecture uses one again (<code>loader: getTasks</code> on <code>/home</code>).</p>
+    <table style="border-collapse:collapse;font-size:15px;margin:6px 0"><tr><th style="padding:4px 10px;border-bottom:1px solid #34405a;text-align:left">Row</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;text-align:left">Say</th></tr>
+      <tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>What</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a">"A loader is just a function. We attach it to a route in <code>router.jsx</code>, next to <code>path</code> and <code>element</code>."</td></tr>
+      <tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>When</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a">"Before React draws that route, the router calls the loader. If it's async, the router <b>waits</b> for the answer. Every page load: typing the URL, F5, or navigating to it."</td></tr>
+      <tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>Read it</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a">"Whatever the loader <code>return</code>s, the component gets with <code>useLoaderData()</code>. No props, no state needed to pass it."</td></tr>
+      <tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>Needs</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a">"Loaders only work with a <b>data router</b>: <code>createBrowserRouter</code> in router.jsx, <code>&lt;RouterProvider&gt;</code> in main.jsx. Our project already has both."</td></tr>
+      <tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>Why</b> (cards)</td><td style="padding:4px 10px;border-bottom:1px solid #34405a">"Why not useEffect, like we've always done? useEffect runs <b>after</b> React draws. So on a refresh App first draws with nobody logged in, our user-flow code sends you to the login page, and a moment later the answer comes back and sends you home again. A loader gets the answer <b>first</b>, so App draws once, with Maria."</td></tr>
+    </table>
+    <p><b>Tested</b> (copy of l3-5, F5 on /home while logged in, browser console + navigation log):</p>
+    <ul>
+      <li><b>useEffect version</b>: <code>App draws, user = null</code> → navigate <code>/</code> → <code>App draws, user = maria…</code> → navigate <code>/home</code>. The login page flashes.</li>
+      <li><b>Loader version</b>: <code>loader runs</code> → <code>App draws, user = maria…</code>. No navigation at all.</li>
+    </ul>
+    <p><b>Optional live proof</b> after Lab step 7: add <code>console.log("loader runs")</code> as the first line of <code>userConfirmation</code> and <code>console.log("App draws", user)</code> under App's <code>useState</code>. F5 → Console shows the loader line first.</p>
+    <p>Say: "Loader = the bouncer at the door. He checks your key card before you walk in, not after you're already inside."</p>
+  </aside>
+</section>
+
+<section class="slide diagram" data-seg="Confirming the user" data-at="25">
   <img src="../diagrams/FW3-02-refresh.png" alt="Refresh: the loader asks who is this first. A refresh wipes React state. The router runs userConfirmation before App renders, and App starts with its answer. Refresh (F5) leads to the loader, userConfirmation: is there a token in localStorage? Yes: GET users/ answers 200 and it returns maria@example.com. No token, or a 401: it returns null. Then App: const [user, setUser] = useState(useLoaderData()). Then the user-flow useEffect: a user on / goes to /home; no user anywhere else goes to /.">
   <div class="src">diagrams/FW3-02-refresh.tldr</div>
   <aside class="notes">
@@ -462,7 +510,7 @@ class LogIn(APIView):
     <p><b>About 1 minute.</b> Point left to right:</p>
     <ul>
       <li><b>REFRESH</b>: React state starts from zero. That's the empty Welcome we just saw.</li>
-      <li><b>loader</b>: a function the router runs <b>before</b> it renders the route. Ours reads localStorage.</li>
+      <li><b>loader</b>: the new tool from the last slide. Ours reads localStorage, then asks Django.</li>
       <li><b>Green</b>: a token → ask Django <code>GET users/</code> (the "who am I?" endpoint) → 200 → the email.</li>
       <li><b>Red</b>: no token, or Django says 401 (an old token) → <code>null</code>.</li>
       <li><b>Purple</b>: App's state starts with that answer. <b>Orange</b>: the last step of today.</li>
@@ -470,7 +518,7 @@ class LogIn(APIView):
   </aside>
 </section>
 
-<section class="slide code" data-seg="Confirming the user" data-at="23">
+<section class="slide code" data-seg="Confirming the user" data-at="26">
   <span class="lab">YOUR EDITOR · Lab step 7</span>
   <h2>The loader confirms the user before App renders</h2>
   <div class="cols" style="grid-template-columns: 1.05fr 1fr; gap:28px">
@@ -517,7 +565,7 @@ class LogIn(APIView):
       <tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top;text-align:left"><code>api.get("users/")</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top;text-align:left">"who am I?" (the <code>Info</code> view, needs a token)</td></tr>
       <tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top;text-align:left"><code>status === 200 → response.data.email</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top;text-align:left">the token is good: return the email</td></tr>
       <tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top;text-align:left"><code>return null</code> (twice)</td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top;text-align:left">bad token (401) or no token: nobody</td></tr>
-      <tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top;text-align:left"><code>loader: userConfirmation</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top;text-align:left">React Router runs it and <b>waits</b> before rendering <code>&lt;App/&gt;</code> (the front-end unit's loaders)</td></tr>
+      <tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top;text-align:left"><code>loader: userConfirmation</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top;text-align:left">React Router runs it and <b>waits</b> before rendering <code>&lt;App/&gt;</code> (the loader slide, 2 back)</td></tr>
       <tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top;text-align:left"><code>useState(useLoaderData())</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top;text-align:left"><code>useLoaderData()</code> = what the loader returned. It's the <b>starting value</b> of <code>user</code>; <code>setUser</code> still changes it later</td></tr>
     </table>
     <p><b>Show:</b> F5 on <code>/home</code> → <b>Welcome maria@example.com</b> stays. Then <b>Network</b> → click <code>users/</code> → <b>Headers</b> → Request Headers → <code>Authorization: Token 1a2b…</code>. "That's the key card on its way."</p>
@@ -526,7 +574,7 @@ class LogIn(APIView):
 </section>
 
 <!-- ============ LOG OUT + USER FLOW (27–32) ============ -->
-<section class="slide code" data-seg="Logging out" data-at="27">
+<section class="slide code" data-seg="Logging out" data-at="29">
   <span class="lab">YOUR EDITOR · Lab step 8</span>
   <h2>Log out: delete the token everywhere</h2>
   <div class="cols wide-left" style="gap:32px">
@@ -579,7 +627,7 @@ class LogIn(APIView):
   </aside>
 </section>
 
-<section class="slide code" data-seg="Application user flow" data-at="29">
+<section class="slide code" data-seg="Application user flow" data-at="31">
   <span class="lab">YOUR EDITOR · Lab step 9</span>
   <h2>The user flow: who may be on which page?</h2>
   <div class="cols" style="grid-template-columns: 1.15fr 1fr; gap:28px">
@@ -632,7 +680,7 @@ class LogIn(APIView):
 </section>
 
 <!-- ============ ACTIVITY (32–38) ============ -->
-<section class="slide activity" data-seg="Activity: Logged in or bounced?" data-at="32">
+<section class="slide activity" data-seg="Activity: Logged in or bounced?" data-at="33">
   <h2>Activity: Logged in or bounced?</h2>
   <div class="countdown" data-sec="360"></div>
   <ol class="steps">
