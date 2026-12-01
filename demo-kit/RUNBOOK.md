@@ -133,9 +133,9 @@ Tabs: deck, Lab 2, `activity-who-answers/`, VS Code on the demo folder, a browse
 | 13 (29) | browser | `localhost/`, `localhost/home` + refresh, `localhost/api/v1/test/`; DevTools → Network | "One address. Nothing goes to :8000." |
 | 14 (32) | 2nd terminal | `cd client && npm run watcher`; edit the AuthPage h1; refresh; Ctrl+C; `git checkout src/pages/AuthPage.jsx` | "Save, refresh. No restart." |
 | 15 (35) | deck | ports table | "80 is the only door. 8000 still answers; the browser doesn't need it." |
-| 16 (37) | deck | docs tabs: try_files, proxy_pass | "Nobody memorizes this." |
-| 17 (38) | deck | homework (same as Lecture 1) | "Portfolio Projects II = today, on your own project." |
-| 18 (39) | deck | summary: done today + why they still don't talk | "No API calls, no token (tasks 401), tasks hard-coded. Lecture 3 and 4 fix them." |
+| 16 (36) | deck | summary: done today + why they still don't talk | "No API calls, no token (tasks 401), tasks hard-coded. Lecture 3 and 4 fix them." |
+| 17 (37) | deck | docs tabs: try_files, proxy_pass | "Nobody memorizes this." |
+| 18 (38) | deck | homework (same as Lecture 1) | "Portfolio Projects II = today, on your own project." |
 
 ### Time checks
 - **Not at slide 11 by ~min 24:** paste from the lab page, or `git reset --hard l2-2-compose-nginx`.
