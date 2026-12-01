@@ -78,12 +78,12 @@ cd task-manager</code></pre><button type="button" class="copy">Copy</button></di
     <section>
       <p class="date">📅 Thu Dec 3 · Lecture 1</p>
       <div class="num">1</div>
-      <h2>Intro to Docker Compose</h2>
-      <p>One file runs Postgres and Django together. Gunicorn instead of runserver, host vs container ports, secrets in .env, and migrations inside the container.</p>
+      <h2>The class project + Docker Compose</h2>
+      <p>A tour of the Task app (what's real, what's fake, every endpoint React will call), then one file runs Postgres and Django together: Gunicorn instead of runserver, the password in .env, and migrations inside the container.</p>
       <a class="slides" href="lecture-1-compose-back-end/slides.html" target="_blank" rel="noopener"><b>Open the slides</b>Arrow keys to move, F for fullscreen</a>
       <ol>
         <li><a href="lecture-1-compose-back-end/terminal-lab/" target="_blank" rel="noopener"><b>Lab 1</b><span>Every command and file from the lecture with Copy buttons, what you should see, and a "when something breaks" table.</span></a></li>
-        <li><a href="lecture-1-compose-back-end/activity-host-or-container/" target="_blank" rel="noopener"><b>Activity: Host or container?</b><span>Maria and Sam connect to the app and the database. Which hostname and port works from where?</span></a></li>
+        <li><a href="lecture-1-compose-back-end/activity-which-file/" target="_blank" rel="noopener"><b>Activity: Which file?</b><span>Something happens in the Task app. Which file does it, and is it real today or fake?</span></a></li>
         <li><a href="https://github.com/kabeier/intro-full-stack-code/tree/lecture-1-compose-back-end" target="_blank" rel="noopener"><b>The code at the end</b><span>Branch <code>lecture-1-compose-back-end</code> of the class code repo.</span></a></li>
         <li><a href="https://codeplatoon.github.io/se-curriculum/phase-II/06-Full-Stack/1-docker-compose/1-back-end/" target="_blank" rel="noopener"><b>Curriculum page</b><span>This lesson on the Code Platoon curriculum site</span></a></li>
       </ol>
@@ -199,7 +199,7 @@ git push</code></pre><button type="button" class="copy">Copy</button></div>
     await navigator.clipboard.writeText(b.previousElementSibling.innerText.trim()); b.textContent = 'Copied'; setTimeout(() => (b.textContent = 'Copy'), 1500)
   })
   const DIAGRAMS = [
-    ['DC1-01-compose-network', 'One file, one network'], ['DC1-02-env-flow', 'One .env, two containers'],
+    ['DC1-00-class-project', 'The class project'],
     ['DC2-01-traffic-cop', 'Nginx, the traffic cop'], ['DC2-02-two-stage', 'Build with Node, ship with Nginx'],
     ['FW3-01-token-trip', 'The token\'s round trip'], ['FW3-02-refresh', 'Refresh: the loader asks first'],
     ['FW4-01-crud-map', 'One button, one request'],

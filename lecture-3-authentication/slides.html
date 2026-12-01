@@ -46,9 +46,7 @@
     <p class="plan"><b>The plan:</b> Today React talks to Django for real: sign up, get a token, stay logged in after a refresh, log out. Code-along, laptops open.</p>
     <div style="border:3px solid #e03131;background:#2a1215;border-radius:8px;padding:8px 14px;margin:10px 0">
       <p style="margin:0 0 6px"><b style="color:#ff6b6b">▶ RUN ON YOUR LAPTOP</b> · before class · in <code>intro-full-stack-demo</code></p>
-      <pre style="margin:0;font-size:15px;line-height:1.5;white-space:pre-wrap"># CP portal holds 8000 and 5433: stop it first
-docker stop $(docker ps -q --filter name=code-platoon-portal)
-cd intro-full-stack-demo
+      <pre style="margin:0;font-size:15px;line-height:1.5;white-space:pre-wrap">cd intro-full-stack-demo
 git reset --hard l2-2-compose-nginx
 docker compose down -v          # empty database: maria@example.com can sign up live
 docker compose up -d --build

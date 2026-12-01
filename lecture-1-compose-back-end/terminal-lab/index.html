@@ -72,6 +72,17 @@ cd intro-full-stack-code</code></pre><button type="button" class="copy">Copy</bu
       <li>Ports <b>8000</b> and <b>5433</b> are free. Stop other projects' containers first: <code>docker ps</code> lists what's running.</li>
       <li>Old containers from the template days? Remove them: <code>docker rm -f django-container postgres-container</code> (fine if it says "No such container").</li>
     </ol>
+    <h3>The tour: try the fake front end</h3>
+    <div class="cmdwrap"><pre class="cmd"><code>cd client
+npm run dev</code></pre><button type="button" class="copy">Copy</button></div>
+    <p>Open the Local URL it prints. Create an account with any email and password, add a task, then refresh: the email and the new task are gone. Nothing is saved yet. Stop it with <b>Ctrl+C</b>.</p>
+    <table>
+      <tr><th>Fake today</th><th>File</th><th>Real in</th></tr>
+      <tr><td>Log in / sign up: <code>setUser(userDict.email)</code>, no request</td><td><code>AuthForm.jsx</code></td><td>Lecture 3</td></tr>
+      <tr><td>Log Out: <code>setUser(null)</code>, you stay on /home</td><td><code>HomePage.jsx</code></td><td>Lecture 3</td></tr>
+      <tr><td>The tasks: <code>useState([{id:1, title:"Code some more"}])</code></td><td><code>HomePage.jsx</code></td><td>Lecture 4</td></tr>
+      <tr><td>New task ids: <code>crypto.randomUUID()</code></td><td><code>TaskForm.jsx</code></td><td>Lecture 4</td></tr>
+    </table>
   </section>
 
   <section id="s1">

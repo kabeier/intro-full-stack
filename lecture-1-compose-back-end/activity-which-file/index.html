@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Host or Container? · Full-Stack</title>
+<title>Which File? · Full-Stack</title>
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
   :root { --paper:#f4f6f9; --grid:#dce3ee; --ink:#1b2230; --muted:#5b6577; --blue:#2552c9; --green:#13795b; --red:#c8372d; --sticky:#ffe76a; }
@@ -38,17 +38,17 @@
 </head>
 <body>
 <header>
-  <h1>Host or container?</h1>
+  <h1>Which file?</h1>
   <span class="count" id="count"></span>
 </header>
 <div class="bank" id="bank">
   <!-- One button per possible answer. A card's answer must match a button's text exactly. -->
-  <button type="button">localhost:8000</button><button type="button">localhost:5433</button><button type="button">postgres-container:5432</button><button type="button">ITS OWN CONTAINER</button>
-  <span class="legend">ports: "8000:8000" and "5433:5432" (HOST:CONTAINER) · container names: django-container, postgres-container · ALLOWED_HOSTS = ['0.0.0.0', 'localhost']</span>
+  <button type="button">settings.py</button><button type="button">user_app/views.py</button><button type="button">task_app/views.py</button><button type="button">router.jsx</button><button type="button">AuthForm.jsx</button><button type="button">HomePage.jsx</button><button type="button">docker-compose.yml</button>
+  <span class="legend">then say it: REAL today, or FAKE until Lecture 3 / 4?</span>
 </div>
 <div class="stagearea">
   <div class="card" id="card">
-    <div class="who">Maria and Sam run the task app with Docker Compose… · which address, in chat on "go"</div>
+    <div class="who">The Task app, as it is right now… · which file does it, in chat on "go"</div>
     <div class="q" id="q"></div>
     <div class="a" id="a"></div>
   </div>
@@ -61,54 +61,54 @@
   // [situation, answer, why]
   const Q = [
     [
-        "Maria opens the test endpoint in her browser, on her laptop. What goes before <code>/api/v1/test/</code>?",
-        "localhost:8000",
-        "She's on the host, so she uses the published port: the left side of <code>\"8000:8000\"</code>. She sees <code>{\"connected\": true}</code> (200)."
+        "Maria types any email and any password, clicks <b>CREATE ACCOUNT</b>, and lands on /home.",
+        "AuthForm.jsx",
+        "<b style='display:inline;font-size:inherit;color:#c8372d'>FAKE.</b> <code>handleSubmit</code> calls <code>setUser(userDict.email)</code> and <code>navigate('/home/')</code>. No request is sent. Real in Lecture 3."
     ],
     [
-        "<code>settings.py</code>, <code>DATABASES</code>: Django needs to reach Postgres. HOST and PORT?",
-        "postgres-container:5432",
-        "Django runs inside the Compose network: the container name is the hostname, and the port is the container's side (the right side of <code>\"5433:5432\"</code>)."
+        "A request to <code>/api/v1/tasks/</code> with no token gets <b>401</b>.",
+        "user_app/views.py",
+        "<b style='display:inline;font-size:inherit;color:#13795b'>REAL.</b> <code>UserView</code> sets <code>TokenAuthentication</code> + <code>IsAuthenticated</code>. The task views inherit it from there."
     ],
     [
-        "Sam opens TablePlus (or psql) on his laptop to look inside <code>task_db</code>.",
-        "localhost:5433",
-        "From the host you only get in through published ports. 5433 on the laptop goes to 5432 in the container."
+        "Sam can only ever see <b>his own</b> tasks, never Maria's.",
+        "task_app/views.py",
+        "<b style='display:inline;font-size:inherit;color:#13795b'>REAL.</b> <code>request.user.tasks.all()</code>: Django finds the user from the token, then only that user's tasks."
     ],
     [
-        "Sam writes <code>'HOST': 'localhost'</code> in settings.py. Where does Django look for Postgres?",
-        "ITS OWN CONTAINER",
-        "Inside a container, <code>localhost</code> means that same container. Nothing listens on 5432 in django-container, so the connection fails. That's why HOST is the container name."
+        "Every new user's page shows the same task: <b>Code some more</b>.",
+        "HomePage.jsx",
+        "<b style='display:inline;font-size:inherit;color:#c8372d'>FAKE.</b> <code>useState([{id:1, title:\"Code some more\"}])</code>. Real tasks come from Django in Lecture 4."
     ],
     [
-        "Maria sends <code>POST /api/v1/users/login/</code> from Postman on her laptop.",
-        "localhost:8000",
-        "Postman runs on the host, like the browser. Before migrations: 500. After: 404 <code>\"No user matching credentials\"</code>."
+        "The address <code>/home</code> shows HomePage.",
+        "router.jsx",
+        "<b style='display:inline;font-size:inherit;color:#13795b'>REAL.</b> <code>createBrowserRouter</code>: <code>path:\"home\"</code> under the <code>/</code> route that renders App."
     ],
     [
-        "Sam runs <code>docker exec -it django-container bash</code>, then <code>python manage.py migrate</code>. Which address does migrate use?",
-        "postgres-container:5432",
-        "<code>manage.py</code> runs inside the container and reads the same settings.py, so it connects inside the network."
+        "Django looks for the database at <code>postgres-container</code>, port 5432.",
+        "settings.py",
+        "<b style='display:inline;font-size:inherit;color:#13795b'>REAL.</b> <code>DATABASES</code> HOST. It works because <code>container_name: postgres-container</code> in the compose file gives Postgres that name."
     ],
     [
-        "Maria already has Postgres installed on her laptop, on port 5432. Where does she reach the <b>Compose</b> database from her laptop?",
-        "localhost:5433",
-        "That's the reason for 5433: her own Postgres keeps 5432, the Compose one is published on 5433. No clash."
+        "One command starts Django on Gunicorn and Postgres together.",
+        "docker-compose.yml",
+        "<b style='display:inline;font-size:inherit;color:#13795b'>REAL (since today).</b> <code>docker compose up -d --build</code>. Gunicorn comes from the backend's <code>command:</code>."
     ],
     [
-        "Sam changes the command to <code>gunicorn task_api.wsgi --bind 127.0.0.1:8000</code>. Who can reach Gunicorn now?",
-        "ITS OWN CONTAINER",
-        "127.0.0.1 only listens inside its own container, so the port mapping can't get in and the browser can't connect. <code>0.0.0.0</code> = every interface."
+        "Signing up needs a token, but you only get a token by signing up.",
+        "user_app/views.py",
+        "<b style='display:inline;font-size:inherit;color:#13795b'>REAL, and a bug.</b> <code>CreateUser</code> has <code>IsAuthenticated</code>. Sign-up gets 401 until we open it in Lecture 3."
     ],
     [
-        "Maria types <code>http://127.0.0.1:8000/api/v1/test/</code> and gets <b>400 Bad Request</b>. What should she type instead?",
-        "localhost:8000",
-        "Same server, but <code>ALLOWED_HOSTS</code> is <code>['0.0.0.0', 'localhost']</code>, so Django rejects the host name 127.0.0.1 with a 400."
+        "Maria clicks <b>Log Out</b>. The email disappears but she stays on /home.",
+        "HomePage.jsx",
+        "<b style='display:inline;font-size:inherit;color:#c8372d'>FAKE.</b> The button only runs <code>setUser(null)</code>. Real logout (delete the token, leave /home) in Lecture 3."
     ],
     [
-        "Bonus: Sam types <code>postgres-container:5432</code> into TablePlus on his laptop. It can't find that host. What should he type?",
-        "localhost:5433",
-        "Container names only work <b>inside</b> the Compose network. His laptop doesn't know that name; it uses the published port."
+        "Bonus: Django can't log in to Postgres: <i>no password supplied</i> (a 500).",
+        "settings.py",
+        "<b style='display:inline;font-size:inherit;color:#13795b'>Today's fix.</b> <code>DATABASES</code> has no <code>PASSWORD</code>. We add <code>os.environ.get('POSTGRES_PASSWORD')</code>, filled from <code>server/.env</code>."
     ]
   ]
   let i = 0
