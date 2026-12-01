@@ -648,11 +648,12 @@ __pycache__/ …</pre>
     <p class="plan"><b>The plan:</b> Everyone moves the three database values into server/.env and points both services at it with env_file.</p>
     <p><b>** CODE ALONG, about 3 minutes. **</b></p>
     <div style="border:3px solid #e03131;background:#2a1215;border-radius:8px;padding:8px 14px;margin:10px 0">
-      <p style="margin:0 0 6px"><b style="color:#ff6b6b">▶ RUN ON YOUR LAPTOP</b> · in <code>intro-full-stack-demo</code> · type the .env live (the slide shows it), or:</p>
-      <pre style="margin:0;font-size:15px;line-height:1.5;white-space:pre-wrap">cp server/.env.example server/.env
+      <p style="margin:0 0 6px"><b style="color:#ff6b6b">▶ RUN ON YOUR LAPTOP</b> · in <code>intro-full-stack-demo</code> · type the .env live in VS Code (the slide shows it), or make it in one line:</p>
+      <pre style="margin:0;font-size:15px;line-height:1.5;white-space:pre-wrap">printf 'POSTGRES_DB=task_db\nPOSTGRES_USER=cp_user\nPOSTGRES_PASSWORD=password\n' > server/.env
 # then edit docker-compose.yml by hand (env_file x2, delete environment:)
-# OR jump to the end of this whole section (also brings settings.py + migration files):
+# OR jump to the end of this whole section (brings settings.py + compose; your .env stays):
 git reset --hard l1-2-env</pre>
+      <p style="margin:6px 0 0">There is no <code>server/.env.example</code> yet at <code>l1-1</code>, and students never have one: everyone types <code>.env</code>. (Seen in the dry run.)</p>
     </div>
     <table style="border-collapse:collapse;font-size:19px;margin:8px 0">
       <tr><th style="text-align:left;padding:3px 8px">Line</th><th style="text-align:left;padding:3px 8px">Say</th></tr>
@@ -662,7 +663,7 @@ git reset --hard l1-2-env</pre>
       <tr><td style="padding:3px 8px"><code>git status</code></td><td style="padding:3px 8px">The proof <code>.gitignore</code> works: <code>.env</code> is not listed.</td></tr>
     </table>
     <p><b>Back-End link:</b> in lesson 8 <code>python-dotenv</code> read <code>.env</code> inside Django. Here <b>Compose</b> reads it and puts every line in the container's environment, so Postgres (to create the database) and Django (to connect) get the <b>same</b> values from one file. <code>os.environ.get</code> works the same either way.</p>
-    <p>The code repo also has <code>server/.env.example</code> (same keys) so a teammate knows what to create. That one <b>is</b> committed, so never put a real password in it.</p>
+    <p>The class code adds <code>server/.env.example</code> at the <code>l1-2-env</code> tag (same keys) so a teammate knows what to create. That one <b>is</b> committed, so never put a real password in it.</p>
     <p>Don't restart yet: settings.py first (next slide).</p>
   </aside>
 </section>
