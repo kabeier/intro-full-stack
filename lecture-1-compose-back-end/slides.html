@@ -348,7 +348,7 @@ npm run dev        # open the Local URL it prints (5173; if busy, Vite picks the
     <tr><td><b>Names</b></td><td><code>task-manager-starter-db-1</code> · HOST <code>'db'</code></td><td class="pk"><code>container_name:</code> · HOST <code>'postgres-container'</code></td></tr>
     <tr><td><b>Password</b></td><td>written in settings.py</td><td class="pk"><code>server/.env</code> + <code>env_file:</code></td></tr>
     <tr><td><b>Shell inside</b></td><td><code>docker compose exec backend bash</code></td><td><code>docker exec -it django-container bash</code> (both work)</td></tr>
-    <tr><td><b>Data</b></td><td>named volume <code>task_data</code> + healthcheck</td><td class="pk">no volume: <code>down</code> empties the database</td></tr>
+    <tr><td><b>Data</b></td><td>named volume <code>task_data</code></td><td>the same volume: <code>down</code> keeps your data</td></tr>
   </table>
   <p class="bottomline">Same commands as before: <code>up -d --build</code>, <code>ps</code>, <code>logs -f backend</code>, <code>down</code>.</p>
   <aside class="notes">
@@ -360,9 +360,9 @@ npm run dev        # open the Local URL it prints (5173; if busy, Vite picks the
       <tr><td style="padding:3px 8px">Names</td><td style="padding:3px 8px">"We name the containers ourselves, so the names are short and the same on every laptop. Django uses the db's container name as HOST."</td></tr>
       <tr><td style="padding:3px 8px">Password</td><td style="padding:3px 8px">"You used <code>.env</code> for API keys in lesson 8. Now the database password moves there too, and Compose loads it."</td></tr>
       <tr><td style="padding:3px 8px">Shell inside</td><td style="padding:3px 8px">"The curriculum uses <code>docker exec</code> with the container name. Your <code>docker compose exec backend</code> still works."</td></tr>
-      <tr><td style="padding:3px 8px">Data</td><td style="padding:3px 8px">"<b>Watch out.</b> The starter's <code>down</code> keeps your data in <code>task_data</code> (only <code>down -v</code> wipes it). The curriculum's new file has no named volume, so after today <code>down</code> = an empty database: run <code>migrate</code> again. We'll see it happen."</td></tr>
+      <tr><td style="padding:3px 8px">Data</td><td style="padding:3px 8px">"Same <code>task_data</code> volume, so your data survives <code>down</code>, like the Pokedex. Only <code>down -v</code> wipes it." The curriculum's file has no volume; we keep it (yellow tag on the compose slide).</td></tr>
     </table>
-    <p>The healthcheck goes too: plain <code>depends_on</code>. Fine, because Django only connects on the first request that needs the database.</p>
+    <p>The healthcheck goes: plain <code>depends_on</code>, as in the curriculum. Fine, because Django only connects on the first request that needs the database.</p>
   </aside>
 </section>
 
@@ -443,6 +443,8 @@ psycopg==3.3.8 …</pre>
       POSTGRES_PASSWORD: password
     ports:
       - "5433:5432"
+    </b><b class="ours">volumes:
+      - task_data:/var/lib/postgresql/data</b><b class="new">
 
   backend:
     build: ./server
@@ -453,23 +455,22 @@ psycopg==3.3.8 …</pre>
     volumes:
       - ./server:/app
     depends_on:
-      - db</b></pre>
+      - db
+
+</b><b class="ours">volumes:
+  task_data:</b></pre>
     </div>
     <div>
       <span class="diff">Different from the curriculum</span>
       <p class="diffline"><b>No <code>version: "3.9"</code> line.</b> Docker Compose v2+ ignores it and warns: <i>the attribute version is obsolete</i>.</p>
       <span class="diff">Different from the curriculum</span>
       <p class="diffline"><b><code>cp_user</code></b> as the user, because the rest of the lesson and <code>settings.py</code> use <code>cp_user</code>.</p>
-      <div class="card blue tight" style="margin-top:8px">
-        <h3>New keys</h3>
-        <p><code>image</code> = Postgres with no Dockerfile</p>
-        <p><code>container_name</code> = our own names</p>
-        <p><code>command</code> = start Gunicorn</p>
-      </div>
+      <span class="diff">Different from the curriculum</span>
+      <p class="diffline"><b>Keep the <code>task_data</code> volume</b> from the starter (the Pokedex setup), so the data survives <code>docker compose down</code>.</p>
     </div>
   </div>
   <aside class="notes">
-    <p class="plan"><b>The plan:</b> Everyone creates docker-compose.yml with the db and backend services. Two small differences from the curriculum, in yellow.</p>
+    <p class="plan"><b>The plan:</b> Everyone replaces docker-compose.yml with the curriculum's version. Three differences from the curriculum, in yellow: no version line, cp_user, and we keep the named volume.</p>
     <p><b>** CODE ALONG, about 2 minutes. **</b> Most students paste from Lab step 2. You: already there if you jumped to <code>l1-1-compose</code>; otherwise type it.</p>
     <div style="border:3px solid #e03131;background:#2a1215;border-radius:8px;padding:8px 14px;margin:10px 0">
       <p style="margin:0 0 6px"><b style="color:#ff6b6b">▶ RUN ON YOUR LAPTOP</b> · in <code>intro-full-stack-demo</code> (skip if you did it on the last slide)</p>
@@ -480,8 +481,9 @@ cat docker-compose.yml</pre>
     <ul>
       <li>"The curriculum starts with <code>version: "3.9"</code>. Today's Compose ignores that line and prints a warning, so we leave it out."</li>
       <li>"The curriculum's first version has a different user name; later it uses <code>cp_user</code>, so we use <code>cp_user</code> everywhere."</li>
+      <li>"The curriculum's file has no volume for the database, so every <code>docker compose down</code> would throw your users and tasks away. We keep the <code>task_data</code> volume you already have, same as the Pokedex."</li>
     </ul>
-    <p>Don't explain each key yet: the next slide does. Say: "Same two services. Gone: <code>build: ./db</code>, the named volume, the healthcheck. New: <code>image</code>, <code>container_name</code>, <code>command</code>." The password is still written here for now; it moves to <code>.env</code> in a few minutes.</p>
+    <p>Don't explain each key yet: the next slide does. Say: "Same two services. Gone: <code>build: ./db</code> and the healthcheck. Kept: the <code>task_data</code> volume. New: <code>image</code>, <code>container_name</code>, <code>command</code>." The password is still written here for now; it moves to <code>.env</code> in a few minutes.</p>
     <p><b>YAML tip:</b> indentation is the structure. A tab or a wrong indent = Compose error "yaml: line N".</p>
   </aside>
 </section>
@@ -626,6 +628,7 @@ __pycache__/ …</pre>
     container_name: postgres-container
     ports:
       - "5433:5432"
+    volumes: …
 
   backend:
     <b class="new">env_file:
@@ -731,53 +734,58 @@ docker compose ps</pre>
   <span class="lab">YOUR TERMINAL · Lab step 6</span>
   <div class="cols wide-left">
 <pre class="term" style="font-size:18px"><span class="p">$</span> docker compose down
+<span class="o"> Container django-container Removed
+ Container postgres-container Removed
+ Network task-manager-starter_default Removed</span>
 <span class="p">$</span> docker compose up -d
-<span class="c"># login: </span><span class="e">500 · relation "user_app_appuser" does not exist</span>
+<span class="c"># login: </span><span class="o">"No user matching credentials" 404</span>  <span class="c">← data survived</span>
+
 <span class="p">$</span> docker exec -it django-container bash
 <span class="p">root@71feccdde941:/app#</span> python manage.py makemigrations
-<span class="o">No changes detected</span>                  <span class="c">← files made at the start of class</span>
+<span class="o">No changes detected</span>
 <span class="p">root@71feccdde941:/app#</span> python manage.py migrate
-<span class="o">  Applying contenttypes.0001_initial... OK
-  …
-  Applying task_app.0002_initial... OK</span>
-<span class="p">root@71feccdde941:/app#</span> exit
-
-<span class="p">$</span> curl -s -w " %{http_code}\n" -X POST … /api/v1/users/login/ …
-<span class="o">"No user matching credentials" 404</span>   <span class="c">← the database answered!</span></pre>
+<span class="o">Operations to perform:
+  Apply all migrations: admin, auth, authtoken, contenttypes, …
+Running migrations:
+  No migrations to apply.</span>
+<span class="p">root@71feccdde941:/app#</span> exit</pre>
     <div class="card green tight">
       <h3>Flags</h3>
       <p><code>docker exec</code> = run a command in a <b>running</b> container</p>
       <p><code>-it</code> = interactive + a terminal, so you can type in it</p>
       <p><code>bash</code> = the command: a shell. The prompt changes: you're inside</p>
-      <h3 style="margin-top:12px">Why 500?</h3>
-      <p>The starter kept data in the <code>task_data</code> volume. The new file has none, so <code>down</code> threw the tables away</p>
+      <h3 style="margin-top:12px">Nothing to do?</h3>
+      <p>You migrated on slide 2. The tables live in the <code>task_data</code> volume, so <code>down</code> didn't touch them</p>
     </div>
   </div>
-  <p class="bottomline">No named volume anymore: <code>down</code> = an empty database. <code>migrate</code> again.</p>
+  <p class="bottomline">New models later? This is where you run <code>makemigrations</code> + <code>migrate</code>.</p>
   <aside class="notes">
-    <p class="plan"><b>The plan:</b> Everyone runs docker compose down and up, sees login break with 500 because the database is now empty, then steps inside the Django container with the curriculum's docker exec and migrates. Login is back to 404.</p>
-    <p><b>** HANDS-ON, about 3 minutes. **</b> After <code>down</code> + <code>up -d</code>, run the login curl: <b>500</b>, and <code>docker compose logs backend</code> shows <code>relation "user_app_appuser" does not exist</code>. "In the Pokedex, <code>down</code> kept your data. This file has no named volume, so the database started empty."</p>
+    <p class="plan"><b>The plan:</b> Everyone runs docker compose down and up to prove the volume keeps the data, then steps inside the Django container with the curriculum's docker exec and runs the migration commands. Both say there is nothing to do.</p>
+    <p><b>** HANDS-ON, about 3 minutes. **</b></p>
     <div style="border:3px solid #e03131;background:#2a1215;border-radius:8px;padding:8px 14px;margin:10px 0">
       <p style="margin:0 0 6px"><b style="color:#ff6b6b">▶ RUN ON YOUR LAPTOP</b> · in <code>intro-full-stack-demo</code></p>
       <pre style="margin:0;font-size:15px;line-height:1.5;white-space:pre-wrap">docker compose down
 docker compose up -d
-curl -s -w " %{http_code}\n" -X POST http://localhost:8000/api/v1/users/login/ -H "Content-Type: application/json" -d '{"email":"maria@example.com","password":"pw"}'   # 500 (Django's error page)
+curl -s -w " %{http_code}\n" -X POST http://localhost:8000/api/v1/users/login/ -H "Content-Type: application/json" -d '{"email":"maria@example.com","password":"pw"}'   # 404
 docker exec -it django-container bash
-python manage.py makemigrations
-python manage.py migrate
-exit
-curl -s -w " %{http_code}\n" -X POST http://localhost:8000/api/v1/users/login/ -H "Content-Type: application/json" -d '{"email":"maria@example.com","password":"pw"}'</pre>
+python manage.py makemigrations     # No changes detected
+python manage.py migrate            # No migrations to apply.
+exit</pre>
     </div>
+    <table style="border-collapse:collapse;font-size:19px;margin:8px 0">
+      <tr><th style="text-align:left;padding:3px 8px">Point at</th><th style="text-align:left;padding:3px 8px">Say</th></tr>
+      <tr><td style="padding:3px 8px">404 after <code>down</code> + <code>up</code></td><td style="padding:3px 8px">"<code>down</code> removed both containers. The tables are still there because they live in the <code>task_data</code> volume, not the container. That's why we kept it." Only <code>docker compose down -v</code> deletes the volume.</td></tr>
+      <tr><td style="padding:3px 8px"><code>docker exec -it django-container bash</code></td><td style="padding:3px 8px">"The curriculum's way in: the container <b>name</b>. Your <code>docker compose exec backend bash</code> does the same."</td></tr>
+      <tr><td style="padding:3px 8px">No changes / No migrations to apply</td><td style="padding:3px 8px">"Same as the Pokedex: models change → <code>makemigrations</code> + <code>migrate</code>, always inside the container. Today nothing changed." (Seen in the dry run.)</td></tr>
+    </table>
     <ul>
-      <li><code>makemigrations</code> says <code>No changes detected</code>: the files were made on slide 2 and are still in <code>server/</code> (the bind mount). Only the <b>tables</b> were lost. <code>migrate</code> builds them again. (Seen in the dry run.)</li>
-      <li><code>docker exec -it django-container bash</code> is the curriculum's way; <code>docker compose exec backend bash</code> does the same.</li>
-      <li>"Within the Docker network": <code>manage.py</code> runs inside the container, so it reaches <code>postgres-container:5432</code>.</li>
-      <li>Your prompt shows a different ID after <code>root@</code> (the container's ID). Same for students.</li>
       <li>Curriculum's rule: <b>"Containers are isolated environments: you must explicitly manage application state."</b></li>
+      <li>A student who cloned a lecture branch, or ran <code>down -v</code>, has an empty database: <code>migrate</code> applies everything and login goes from 500 to 404.</li>
     </ul>
     <p><b>If it breaks / things to expect:</b></p>
     <table style="border-collapse:collapse;font-size:18px;margin:8px 0">
       <tr><th style="text-align:left;padding:3px 8px">They see</th><th style="text-align:left;padding:3px 8px">Say</th></tr>
+      <tr><td style="padding:3px 8px">Login 500, <code>relation "user_app_appuser" does not exist</code></td><td style="padding:3px 8px">Empty database (a fresh clone or <code>down -v</code>): run <code>migrate</code> inside the container.</td></tr>
       <tr><td style="padding:3px 8px">Linux: migration files owned by <b>root</b></td><td style="padding:3px 8px">Made by root in the container. <code>sudo chown -R $USER server</code>. Mac (Docker Desktop): they're yours already.</td></tr>
       <tr><td style="padding:3px 8px"><code>No such container: django-container</code></td><td style="padding:3px 8px">It stopped (step 5). <code>docker compose ps -a</code>, fix, <code>up -d</code>.</td></tr>
       <tr><td style="padding:3px 8px">Git Bash: <code>the input device is not a TTY</code></td><td style="padding:3px 8px"><code>winpty docker exec -it django-container bash</code></td></tr>
@@ -793,7 +801,7 @@ curl -s -w " %{http_code}\n" -X POST http://localhost:8000/api/v1/users/login/ -
       <tr><th>Command</th><th>In this project</th></tr>
       <tr><td><code>docker exec -it django-container bash</code></td><td>the container <b>name</b>, not the service (<code>docker compose exec backend bash</code> still works)</td></tr>
       <tr><td><code>docker compose up -d</code></td><td>after a <code>.env</code> change: Compose <b>recreates</b> the container. <code>--reload</code> only re-reads code</td></tr>
-      <tr><td class="pk"><code>docker compose down</code></td><td class="pk">no named volume here: the next <code>up</code> has an <b>empty database</b> → <code>migrate</code> again</td></tr>
+      <tr><td><code>docker compose down</code></td><td>keeps the data in <code>task_data</code>. <code>down -v</code> deletes it → <code>migrate</code> again</td></tr>
     </table>
     <div class="card blue tight doclinks">
       <h3>Look it up</h3>
@@ -814,7 +822,7 @@ curl -s -w " %{http_code}\n" -X POST http://localhost:8000/api/v1/users/login/ -
     </div>
     <ul>
       <li><code>down</code> = the opposite of <code>up</code>: stops and <b>removes</b> both containers and the network. The images stay (no rebuild next time).</li>
-      <li><b>Watch out</b> (seen in the dry run): this compose file has no named volume for Postgres, so after <code>down</code> + <code>up</code> the database is <b>empty</b>: login is 500 <code>relation "user_app_appuser" does not exist</code> again → run <code>migrate</code> again. The migration <b>files</b> stay (they're in <code>server/</code>).</li>
+      <li>The data lives in the <code>task_data</code> volume, so <code>down</code> + <code>up</code> keeps it. <code>down -v</code> deletes it: then login is 500 <code>relation "user_app_appuser" does not exist</code> → run <code>migrate</code> again.</li>
       <li>Just pausing for the night? Leaving them running is fine.</li>
       <li>The Docker docs block embedding, so these are plain links. "Nobody memorizes this: search one word."</li>
     </ul>

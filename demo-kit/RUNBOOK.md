@@ -71,15 +71,15 @@ code .
 | 6 (8) | `user_app/views.py` + `task_app/views.py`; optional sign-up curl → 401 | "UserView protects everything. request.user.tasks = only hers. CreateUser needs a token: Lecture 3." |
 | 7 (10) | `router.jsx`, `App.jsx`, the two pages | "App holds user and shares it with the Outlet context." |
 | 8 (12) | 2nd terminal: `cd client && npm run dev`; fake sign-up, Console shows the password, add a task, refresh → gone | "Every fake line becomes a real request by Friday." Ctrl+C when done. |
-| 9 (14) | Walk the table | "You know this file. Only these rows change. After today, down empties the database." |
+| 9 (14) | Walk the table | "You know this file. Only these rows change. The task_data volume stays." |
 | 10 (16) | Type the Dockerfile, or `git reset --hard l1-1-compose`; delete `db/` | "Gunicorn instead of runserver." |
-| 11 (18) | Show `docker-compose.yml` | Read both yellow tags neutrally (no `version:`; `cp_user`). |
+| 11 (18) | Show `docker-compose.yml` | Read the three yellow tags neutrally (no `version:`; `cp_user`; we keep the `task_data` volume). |
 | 12 (20) | — | image, container_name, `sh -c`, `task_api.wsgi`, `--bind`, `--reload`. |
 | 13 (22) | `docker compose up -d --build` → `ps` → test → login curl **404** → `logs backend` | "Recreated with our names. Still 404: the data came along. Gunicorn in the log." |
 | 14 (25) | Activity, 5 min (while slow laptops build) | "React fakes it today; Django already does it for real." |
 | 15 (30) | Type `server/.env` (or `cp server/.env.example server/.env`); add `env_file` ×2 | `git status`: .env must not be listed. |
 | 16 (32) | `git reset --hard l1-2-env` (or type); `docker compose up -d`; login still 404 | `import os` (yellow tag). HOST 'db' → 'postgres-container'. |
-| 17 (34) | `docker compose down` → `up -d` → login **500** → `docker exec -it django-container bash` → makemigrations (*No changes detected*) → migrate → exit → **404** | "No named volume now: down = empty database." |
+| 17 (34) | `docker compose down` → `up -d` → login **404** → `docker exec -it django-container bash` → makemigrations (*No changes detected*) → migrate (*No migrations to apply.*) → exit | "down removed the containers, not the volume. Migrations always run inside the container." |
 | 18 (37) | — | "Three things that differ." Keep it running for Lecture 2. |
 | 19 (39) | Homework | Same list as Lecture 2's last slide. |
 
@@ -95,7 +95,8 @@ code .
 - `127.0.0.1:8000` → **400** (ALLOWED_HOSTS). Use `localhost`.
 - No `import os`: `NameError … Did you forget to import 'os'?`; the container exits, `ps` hides it, `ps -a` shows Exited (3). Fix the file, then `up -d`.
 - Linux: migration files made in the container are root-owned → `sudo chown -R $USER server`.
-- `docker compose down` then `up` = empty database (no named volume): login 500 "relation does not exist" → migrate again.
+- `docker compose down -v` (or a fresh clone of a lecture branch) = empty database: login 500 "relation does not exist" → migrate. Plain `down` keeps the `task_data` volume.
+- Jumped several tags at once while the stack runs and the new code doesn't answer (e.g. sign-up still 401)? Gunicorn's `--reload` missed it: `docker compose restart backend`. (Seen in the dry run.)
 - Git Bash on Windows: `winpty docker exec -it …`. PowerShell `curl` takes different flags: use Git Bash or Postman.
 
 ## Lecture 2 · Docker Compose full stack: front end + Nginx (Thu Dec 3)

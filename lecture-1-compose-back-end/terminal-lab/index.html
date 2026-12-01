@@ -122,8 +122,9 @@ CMD ["gunicorn", "task_api.wsgi", "--bind", "0.0.0.0:8000"]</code></pre><button 
 
   <section id="s2">
     <h2><span class="n">2 ·</span> docker-compose.yml</h2>
-    <p><b>Replace the whole file</b> (project root, next to <code>client/</code> and <code>server/</code>). Gone: <code>build: ./db</code>, the named volume, the healthcheck. New: <code>image</code>, <code>container_name</code>, <code>command</code>.</p>
+    <p><b>Replace the whole file</b> (project root, next to <code>client/</code> and <code>server/</code>). Gone: <code>build: ./db</code> and the healthcheck. Kept: the <code>task_data</code> volume. New: <code>image</code>, <code>container_name</code>, <code>command</code>.</p>
     <p><span class="diff">Different from the curriculum</span> No <code>version: "3.9"</code> line: Docker Compose v2+ ignores it and warns "the attribute version is obsolete". And the user is <code>cp_user</code>, because the rest of the lesson and <code>settings.py</code> use <code>cp_user</code>.</p>
+    <p><span class="diff">Different from the curriculum</span> The <code>db</code> service keeps the starter's <code>task_data</code> volume (the Pokedex setup), so your data survives <code>docker compose down</code>. The curriculum's file has none.</p>
     <p class="file">docker-compose.yml</p>
     <div class="cmdwrap"><pre class="cmd"><code>services:
   db:
@@ -135,6 +136,8 @@ CMD ["gunicorn", "task_api.wsgi", "--bind", "0.0.0.0:8000"]</code></pre><button 
       POSTGRES_PASSWORD: password
     ports:
       - "5433:5432"
+    volumes:
+      - task_data:/var/lib/postgresql/data
 
   backend:
     build: ./server
@@ -145,7 +148,10 @@ CMD ["gunicorn", "task_api.wsgi", "--bind", "0.0.0.0:8000"]</code></pre><button 
     volumes:
       - ./server:/app
     depends_on:
-      - db</code></pre><button type="button" class="copy">Copy</button></div>
+      - db
+
+volumes:
+  task_data:</code></pre><button type="button" class="copy">Copy</button></div>
     <table>
       <tr><th>Key</th><th>Means</th></tr>
       <tr><td><code>image: postgres:15</code></td><td>The official Postgres image. No Dockerfile.</td></tr>
@@ -199,6 +205,8 @@ POSTGRES_PASSWORD=password</code></pre><button type="button" class="copy">Copy</
     container_name: postgres-container
     ports:
       - "5433:5432"
+    volumes:
+      - task_data:/var/lib/postgresql/data
 
   backend:
     env_file:
@@ -211,7 +219,10 @@ POSTGRES_PASSWORD=password</code></pre><button type="button" class="copy">Copy</
     volumes:
       - ./server:/app
     depends_on:
-      - db</code></pre><button type="button" class="copy">Copy</button></div>
+      - db
+
+volumes:
+  task_data:</code></pre><button type="button" class="copy">Copy</button></div>
     <p><code>env_file</code> loads every line of the file into the container's environment. Postgres uses the values to create the database; Django reads the same values to connect.</p>
   </section>
 
@@ -244,29 +255,24 @@ from pathlib import Path</code></pre><button type="button" class="copy">Copy</bu
   </section>
 
   <section id="s6">
-    <h2><span class="n">6 ·</span> down, then migrations inside the container</h2>
-    <p>The Pokedex kept your data through <code>docker compose down</code> (its named volume). This file has no volume. Try it:</p>
+    <h2><span class="n">6 ·</span> down keeps the data; migrations inside the container</h2>
+    <p>Stop and remove the containers, start them again, and log in:</p>
     <div class="cmdwrap"><pre class="cmd"><code>docker compose down
 docker compose up -d
-curl -s -o /dev/null -w "%{http_code}\n" -X POST http://localhost:8000/api/v1/users/login/ -H "Content-Type: application/json" -d '{"email":"maria@example.com","password":"pw"}'</code></pre><button type="button" class="copy">Copy</button></div>
-<pre class="see"><span class="e">500</span>          ← docker compose logs backend: relation "user_app_appuser" does not exist</pre>
-    <p>The database is empty. Compose never runs migrations for you. <code>docker exec</code> runs a command in a <b>running</b> container; <code>-it</code> lets you type in it; <code>bash</code> is the command (a shell).</p>
+curl -s -w " %{http_code}\n" -X POST http://localhost:8000/api/v1/users/login/ -H "Content-Type: application/json" -d '{"email":"maria@example.com","password":"pw"}'</code></pre><button type="button" class="copy">Copy</button></div>
+<pre class="see">"No user matching credentials" 404      ← the tables survived: they live in the task_data volume</pre>
+    <p>Migrations always run inside the container. <code>docker exec</code> runs a command in a <b>running</b> container; <code>-it</code> lets you type in it; <code>bash</code> is the command (a shell). <code>docker compose exec backend bash</code> works too.</p>
     <div class="cmdwrap"><pre class="cmd"><code>docker exec -it django-container bash</code></pre><button type="button" class="copy">Copy</button></div>
     <p>The prompt changes to <code>root@&lt;container id&gt;:/app#</code>. You're inside. Run:</p>
     <div class="cmdwrap"><pre class="cmd"><code>python manage.py makemigrations
 python manage.py migrate
 exit</code></pre><button type="button" class="copy">Copy</button></div>
-<pre class="see">No changes detected            ← the migration files from step 0 are still in server/
+<pre class="see">No changes detected
 Operations to perform:
   Apply all migrations: admin, auth, authtoken, contenttypes, sessions, task_app, user_app
 Running migrations:
-  Applying contenttypes.0001_initial... OK
-  …
-  Applying task_app.0002_initial... OK</pre>
-    <p>Only the <b>tables</b> were lost; the files live in your <code>server/</code> folder. <code>docker compose exec backend bash</code> works too.</p>
-    <p>Back on your laptop, log in once more. This version also prints the body:</p>
-    <div class="cmdwrap"><pre class="cmd"><code>curl -s -w " %{http_code}\n" -X POST http://localhost:8000/api/v1/users/login/ -H "Content-Type: application/json" -d '{"email":"maria@example.com","password":"pw"}'</code></pre><button type="button" class="copy">Copy</button></div>
-<pre class="see">"No user matching credentials" 404      ← tables are back: Maria just hasn't signed up</pre>
+  No migrations to apply.        ← you migrated in step 0</pre>
+    <p class="note">Empty database (a fresh clone, or after <code>docker compose down -v</code>)? Login is a <b>500</b> with <code>relation "user_app_appuser" does not exist</code>, and <code>migrate</code> applies everything.</p>
   </section>
 
   <section id="s7">
@@ -276,7 +282,7 @@ Running migrations:
 <pre class="see"> Container django-container Removed
  Container postgres-container Removed
  Network task-manager-starter_default Removed</pre>
-    <p class="note"><code>down</code> stops <b>and removes</b> the containers and the network (the images stay). This compose file keeps no database volume, so after the next <code>docker compose up -d</code> the database is <b>empty</b>: run step 6's <code>migrate</code> again.</p>
+    <p class="note"><code>down</code> stops <b>and removes</b> the containers and the network (the images stay). Your data stays in the <code>task_data</code> volume. <code>docker compose down -v</code> also deletes the volume: then run step 6's <code>migrate</code> again.</p>
   </section>
 
   <section>
