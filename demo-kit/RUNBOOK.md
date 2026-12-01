@@ -73,7 +73,7 @@ code .
 | 8 (10) | `router.jsx`, `App.jsx`, the two pages | "App holds user and shares it with the Outlet context." |
 | 9 (12) | 2nd terminal: `cd client && npm run dev`; fake sign-up, Console shows the password, add a task, refresh → gone | "Every fake line becomes a real request by Friday." Ctrl+C when done. |
 | 10 (14) | Walk the table | "You know this file. Only these rows change. The task_data volume stays." |
-| 11 (16) | Type the Dockerfile, or `git reset --hard l1-1-compose`; delete `db/` | "Gunicorn instead of runserver." |
+| 11 (16) | Type the Dockerfile, or `git reset --hard l1-1-compose`; delete `db/` | "Gunicorn instead of runserver. `PYTHONUNBUFFERED=1` stays, so your `print()`s show in the logs." |
 | 12 (18) | Show `docker-compose.yml` | Read both yellow tags neutrally (no `version:`; `cp_user`). Point at the kept `task_data` volume. |
 | 13 (20) | — | image, container_name, `sh -c`, `task_api.wsgi`, `--bind`, `--reload`. |
 | 14 (22) | `docker compose up -d --build` → `ps` → test → login curl **401** → `logs backend` | "Recreated with our names. Still 401 "No user matching credentials": the data came along. Gunicorn in the log." |

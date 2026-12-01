@@ -104,6 +104,8 @@ pip freeze > requirements.txt</code></pre><button type="button" class="copy">Cop
     <p class="file">server/Dockerfile <span style="font-weight:400;color:var(--muted);font-size:15px">replace the whole file</span></p>
     <div class="cmdwrap"><pre class="cmd"><code>FROM python:3.13-trixie
 
+ENV PYTHONUNBUFFERED=1
+
 WORKDIR /app
 
 RUN pip install --upgrade pip
@@ -115,6 +117,7 @@ RUN  pip install -r requirements.txt
 COPY . .
 
 CMD ["gunicorn", "task_api.wsgi", "--bind", "0.0.0.0:8000"]</code></pre><button type="button" class="copy">Copy</button></div>
+    <p><span class="diff">Different from the curriculum</span> <code>ENV PYTHONUNBUFFERED=1</code> (kept from the starter): without it, Python holds back <code>print()</code> output inside a container, so your prints never show in <code>docker compose logs backend</code>.</p>
     <p>The starter's Dockerfile ran <code>runserver</code>; this one runs <b>Gunicorn</b>. Keep <code>server/.dockerignore</code>. Then delete the <code>db/</code> folder (its Dockerfile). Postgres comes from the official image in the compose file now.</p>
     <div class="cmdwrap"><pre class="cmd"><code>rm -r db</code></pre><button type="button" class="copy">Copy</button></div>
     <p class="note">Requirements first, then the code: the same caching trick as the Pokedex. Keep only <b>one</b> Dockerfile in <code>server/</code>.</p>

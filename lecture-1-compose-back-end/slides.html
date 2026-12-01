@@ -409,7 +409,9 @@ npm run dev        # open the Local URL it prints (5173; if busy, Vite picks the
   <div class="cols wide-left">
     <div>
       <p class="fname">server/Dockerfile <span>replace the whole file</span></p>
-<pre class="code"><b class="new">FROM python:3.13-trixie</b>
+<pre class="code" style="font-size:20px;line-height:1.35"><b class="new">FROM python:3.13-trixie</b>
+
+ENV PYTHONUNBUFFERED=1
 
 WORKDIR /app
 
@@ -436,6 +438,7 @@ psycopg==3.3.8 …</pre>
       <h3 style="margin-top:16px">What's new here?</h3>
       <p><b>Gunicorn</b> runs Django instead of <code>runserver</code></p>
       <p>Requirements first, then the code: the same caching trick as the Pokedex</p>
+      <p><b>Kept:</b> <code>ENV PYTHONUNBUFFERED=1</code>, so your <code>print()</code>s show in the logs</p>
     </div>
   </div>
   <aside class="notes">
@@ -448,6 +451,7 @@ psycopg==3.3.8 …</pre>
     <table style="border-collapse:collapse;font-size:19px;margin:8px 0">
       <tr><th style="text-align:left;padding:3px 8px">Line</th><th style="text-align:left;padding:3px 8px">Say</th></tr>
       <tr><td style="padding:3px 8px"><code>FROM python:3.13-trixie</code></td><td style="padding:3px 8px">Official Python image, <b>pinned</b>: 3.13 on Debian "trixie" (the curriculum's image for this lesson). The starter had the Pokedex image, <code>python:3.15.2-slim-trixie</code>; both work with these packages.</td></tr>
+      <tr><td style="padding:3px 8px"><code>ENV PYTHONUNBUFFERED=1</code></td><td style="padding:3px 8px"><b>Kept from the starter.</b> "Python holds <code>print()</code> output back when it runs in a container. This line makes it write right away, so your prints show up in <code>docker compose logs backend</code>." <span style="color:#ffd43b">Different from the curriculum</span>: the lesson's Dockerfile doesn't have it. Tested: without it, a <code>print()</code> in a view never shows in the logs.</td></tr>
       <tr><td style="padding:3px 8px"><code>WORKDIR /app</code></td><td style="padding:3px 8px">Every next line runs in <code>/app</code> inside the image.</td></tr>
       <tr><td style="padding:3px 8px"><code>RUN pip install --upgrade pip</code></td><td style="padding:3px 8px">Newest pip first.</td></tr>
       <tr><td style="padding:3px 8px"><code>COPY requirements.txt .</code></td><td style="padding:3px 8px">Only the list of packages, for now.</td></tr>
