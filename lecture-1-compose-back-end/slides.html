@@ -898,9 +898,39 @@ exit</pre>
   <p class="muted" style="font-size:22px;margin-top:18px">Top to bottom: they get harder. Full text and links on the class site.</p>
   <aside class="notes">
     <p class="plan"><b>The plan:</b> Today's homework, the same list as Lecture 2: two portfolio projects, then merge sort.</p>
-    <p>Same text on the last slide of Lecture 2. Read the three titles; the class site has the full text.</p>
+    <p>Same text on Lecture 2's homework slide. Read the three titles; the class site has the full text.</p>
     <p>Priority 3 is from this morning's merge sort lecture (DS).</p>
     <p>Say: "Priority 2 is exactly what we did today, on your own project. Lecture 2 adds the front end to it."</p>
+  </aside>
+</section>
+
+<section class="slide" data-seg="Wrap up" data-at="40">
+  <h2 class="tight">Today, and why React still can't talk to Django</h2>
+  <div class="cols" style="grid-template-columns:1fr 1.25fr;gap:40px">
+    <div class="card green tight">
+      <h3>Today we did</h3>
+      <p>✔ Postgres from the <b>official image</b> (<code>postgres:15</code>)</p>
+      <p>✔ Django on <b>Gunicorn</b>, our own container names</p>
+      <p>✔ The password in <code>server/.env</code>, not in the code</p>
+      <p>✔ Data kept in <code>task_data</code>, migrations run in the container</p>
+    </div>
+    <table class="dbt mini">
+      <tr><th>Still not talking, because…</th><th>Fixed in</th></tr>
+      <tr><td>React isn't in Compose: it runs alone on <code>npm run dev</code> (5173)</td><td><b>Lecture 2</b></td></tr>
+      <tr><td>5173 and 8000 are <b>different origins</b>: the browser would block the call</td><td><b>Lecture 2</b> (Nginx: one door)</td></tr>
+      <tr><td>React never calls the API: login only <code>console.log</code>s, tasks are a hard-coded list</td><td><b>Lectures 3–4</b></td></tr>
+    </table>
+  </div>
+  <p class="bottomline">The back end is production-style. The front end is still on its own.</p>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> One-minute recap: what we built today, and the three reasons React and Django still don't talk.</p>
+    <ul>
+      <li><b>Left card:</b> "Four things today. Same app, but the back end now runs the way a real server does."</li>
+      <li><b>Row 1:</b> "Our compose file has two services, <code>db</code> and <code>backend</code>. React isn't in it."</li>
+      <li><b>Row 2:</b> "Even if React called Django, the page is on 5173 and Django on 8000. Different port = different origin. Django sends no <code>Access-Control-Allow-Origin</code> header, so the browser blocks the answer. Lecture 2 puts both behind Nginx on one address, so the problem goes away." (Checked: <code>curl -i -H "Origin: http://localhost:5173" localhost:8000/api/v1/test/</code> → 200 with no Access-Control header.)</li>
+      <li><b>Row 3:</b> "Open <code>AuthForm.jsx</code>: submit just logs the email and password. <code>HomePage.jsx</code> starts with one hard-coded task. Lectures 3 and 4 replace those with real calls."</li>
+    </ul>
+    <p>Say: "Lecture 2 brings React into the same Compose file."</p>
   </aside>
 </section>
 

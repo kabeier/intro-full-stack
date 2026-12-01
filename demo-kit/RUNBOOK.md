@@ -82,7 +82,8 @@ code .
 | 17 (31) | `docker compose down` → `up -d` → login **401** → `docker exec -it django-container bash` → makemigrations (*No changes detected*) → migrate (*No migrations to apply.*) → exit | "down removed the containers, not the volume. Migrations always run inside the container." |
 | 18 (33) | `activity-what-happens/`, 5 min. One change per card, predict the login result | "Which line of today's files decided it?" |
 | 19 (38) | — | "Three things that differ." Keep it running for Lecture 2. |
-| 20 (39) | Homework | Same list as Lecture 2's last slide. |
+| 20 (39) | Homework | Same list as Lecture 2's homework slide. |
+| 21 (40) | Summary: done today + why React still can't talk to Django | "Back end is production-style. React: not in Compose, different origin, no API calls. Lecture 2 fixes the first two." |
 
 ### Time checks
 - **~min 14:** tour done. Running late? Skip the live `npm run dev` on slide 9 (the table says it all).
@@ -134,6 +135,7 @@ Tabs: deck, Lab 2, `activity-who-answers/`, VS Code on the demo folder, a browse
 | 15 (35) | deck | ports table | "80 is the only door. 8000 still answers; the browser doesn't need it." |
 | 16 (37) | deck | docs tabs: try_files, proxy_pass | "Nobody memorizes this." |
 | 17 (38) | deck | homework (same as Lecture 1) | "Portfolio Projects II = today, on your own project." |
+| 18 (39) | deck | summary: done today + why they still don't talk | "No API calls, no token (tasks 401), tasks hard-coded. Lecture 3 and 4 fix them." |
 
 ### Time checks
 - **Not at slide 11 by ~min 24:** paste from the lab page, or `git reset --hard l2-2-compose-nginx`.

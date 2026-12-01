@@ -602,6 +602,36 @@ git checkout src/pages/AuthPage.jsx</pre>
   </aside>
 </section>
 
+<section class="slide" data-seg="Wrap up" data-at="39">
+  <h2 class="tight">Today, and why React still can't talk to Django</h2>
+  <div class="cols" style="grid-template-columns:1fr 1.25fr;gap:40px">
+    <div class="card green tight">
+      <h3>Today we did</h3>
+      <p>✔ A <b>multi-stage</b> build: Node builds <code>dist/</code>, then is thrown away</p>
+      <p>✔ <b>Nginx</b> serves the React files</p>
+      <p>✔ Nginx sends <code>/api/</code> to Django: <b>one door</b>, <code>http://localhost/</code></p>
+      <p>✔ All three containers in one Compose file</p>
+    </div>
+    <table class="dbt mini">
+      <tr><th>Still not talking, because…</th><th>Fixed in</th></tr>
+      <tr><td>React never calls the API: login only <code>console.log</code>s (axios is installed, unused)</td><td><b>Lecture 3</b>: sign up, log in</td></tr>
+      <tr><td>No token: <code>/api/v1/tasks/</code> answers <b>401</b> "Authentication credentials were not provided."</td><td><b>Lecture 3</b>: token in Local Storage</td></tr>
+      <tr><td>Tasks are a hard-coded list in <code>useState</code>: a refresh forgets them</td><td><b>Lecture 4</b>: GET, POST, PUT, DELETE</td></tr>
+    </table>
+  </div>
+  <p class="bottomline">The road is built. Next lecture, React starts driving on it.</p>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> One-minute recap: what we built today, and the three reasons React and Django still don't talk.</p>
+    <ul>
+      <li><b>Left card:</b> "React and Django now live behind the same door. <code>localhost/api/v1/test/</code> already reaches Django through Nginx."</li>
+      <li><b>Row 1:</b> "Open <code>AuthForm.jsx</code>: submit logs the email and password and calls <code>setUser</code>. No request leaves the browser. axios is in <code>package.json</code>, but nothing uses it yet."</li>
+      <li><b>Row 2:</b> "Django protects the tasks. Without a token: <code>curl localhost/api/v1/tasks/</code> → 401 'Authentication credentials were not provided.' Lecture 3 logs in, saves the token, and sends it with every request."</li>
+      <li><b>Row 3:</b> "<code>HomePage.jsx</code> starts with one hard-coded task. Add one, refresh, it's gone. Lecture 4 reads and writes them in Postgres."</li>
+    </ul>
+    <p>Say: "Friday, React makes its first real call."</p>
+  </aside>
+</section>
+
 </div>
 <script>
   // "The docs have the rest" slide: the tab buttons switch the embedded page
