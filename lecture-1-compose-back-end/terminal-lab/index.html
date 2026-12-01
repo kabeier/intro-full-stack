@@ -124,7 +124,7 @@ CMD ["gunicorn", "task_api.wsgi", "--bind", "0.0.0.0:8000"]</code></pre><button 
     <h2><span class="n">2 ·</span> docker-compose.yml</h2>
     <p><b>Replace the whole file</b> (project root, next to <code>client/</code> and <code>server/</code>). Gone: <code>build: ./db</code> and the healthcheck. Kept: the <code>task_data</code> volume. New: <code>image</code>, <code>container_name</code>, <code>command</code>.</p>
     <p><span class="diff">Different from the curriculum</span> No <code>version: "3.9"</code> line: Docker Compose v2+ ignores it and warns "the attribute version is obsolete". And the user is <code>cp_user</code>, because the rest of the lesson and <code>settings.py</code> use <code>cp_user</code>.</p>
-    <p><span class="diff">Different from the curriculum</span> The <code>db</code> service keeps the starter's <code>task_data</code> volume (the Pokedex setup), so your data survives <code>docker compose down</code>. The curriculum's file has none.</p>
+    <p>The <code>db</code> service keeps the starter's <code>task_data</code> volume (the Pokedex setup), so your data survives <code>docker compose down</code>.</p>
     <p class="file">docker-compose.yml</p>
     <div class="cmdwrap"><pre class="cmd"><code>services:
   db:

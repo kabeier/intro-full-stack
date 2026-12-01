@@ -73,7 +73,7 @@ code .
 | 8 (12) | 2nd terminal: `cd client && npm run dev`; fake sign-up, Console shows the password, add a task, refresh → gone | "Every fake line becomes a real request by Friday." Ctrl+C when done. |
 | 9 (14) | Walk the table | "You know this file. Only these rows change. The task_data volume stays." |
 | 10 (16) | Type the Dockerfile, or `git reset --hard l1-1-compose`; delete `db/` | "Gunicorn instead of runserver." |
-| 11 (18) | Show `docker-compose.yml` | Read the three yellow tags neutrally (no `version:`; `cp_user`; we keep the `task_data` volume). |
+| 11 (18) | Show `docker-compose.yml` | Read both yellow tags neutrally (no `version:`; `cp_user`). Point at the kept `task_data` volume. |
 | 12 (20) | — | image, container_name, `sh -c`, `task_api.wsgi`, `--bind`, `--reload`. |
 | 13 (22) | `docker compose up -d --build` → `ps` → test → login curl **401** → `logs backend` | "Recreated with our names. Still 401 "No user matching credentials": the data came along. Gunicorn in the log." |
 | 14 (25) | Activity, 5 min (while slow laptops build) | "React fakes it today; Django already does it for real." |

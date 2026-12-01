@@ -361,7 +361,7 @@ npm run dev        # open the Local URL it prints (5173; if busy, Vite picks the
       <tr><td style="padding:3px 8px">Names</td><td style="padding:3px 8px">"We name the containers ourselves, so the names are short and the same on every laptop. Django uses the db's container name as HOST."</td></tr>
       <tr><td style="padding:3px 8px">Password</td><td style="padding:3px 8px">"You used <code>.env</code> for API keys in lesson 8. Now the database password moves there too, and Compose loads it."</td></tr>
       <tr><td style="padding:3px 8px">Shell inside</td><td style="padding:3px 8px">"The curriculum uses <code>docker exec</code> with the container name. Your <code>docker compose exec backend</code> still works."</td></tr>
-      <tr><td style="padding:3px 8px">Data</td><td style="padding:3px 8px">"Same <code>task_data</code> volume, so your data survives <code>down</code>, like the Pokedex. Only <code>down -v</code> wipes it." The curriculum's file has no volume; we keep it (yellow tag on the compose slide).</td></tr>
+      <tr><td style="padding:3px 8px">Data</td><td style="padding:3px 8px">"Same <code>task_data</code> volume, so your data survives <code>down</code>, like the Pokedex. Only <code>down -v</code> wipes it."</td></tr>
     </table>
     <p>The healthcheck goes: plain <code>depends_on</code>, as in the curriculum. Fine, because Django only connects on the first request that needs the database.</p>
   </aside>
@@ -466,12 +466,14 @@ psycopg==3.3.8 …</pre>
       <p class="diffline"><b>No <code>version: "3.9"</code> line.</b> Docker Compose v2+ ignores it and warns: <i>the attribute version is obsolete</i>.</p>
       <span class="diff">Different from the curriculum</span>
       <p class="diffline"><b><code>cp_user</code></b> as the user, because the rest of the lesson and <code>settings.py</code> use <code>cp_user</code>.</p>
-      <span class="diff">Different from the curriculum</span>
-      <p class="diffline"><b>Keep the <code>task_data</code> volume</b> from the starter (the Pokedex setup), so the data survives <code>docker compose down</code>.</p>
+      <div class="card blue tight" style="margin-top:8px">
+        <h3>Kept from the starter</h3>
+        <p><code>task_data</code> volume: your data survives <code>docker compose down</code></p>
+      </div>
     </div>
   </div>
   <aside class="notes">
-    <p class="plan"><b>The plan:</b> Everyone replaces docker-compose.yml with the curriculum's version. Three differences from the curriculum, in yellow: no version line, cp_user, and we keep the named volume.</p>
+    <p class="plan"><b>The plan:</b> Everyone replaces docker-compose.yml with the curriculum's version. Two differences from the curriculum, in yellow: no version line and cp_user. The task_data volume stays, as in the curriculum.</p>
     <p><b>** CODE ALONG, about 2 minutes. **</b> Most students paste from Lab step 2. You: already there if you jumped to <code>l1-1-compose</code>; otherwise type it.</p>
     <div style="border:3px solid #e03131;background:#2a1215;border-radius:8px;padding:8px 14px;margin:10px 0">
       <p style="margin:0 0 6px"><b style="color:#ff6b6b">▶ RUN ON YOUR LAPTOP</b> · in <code>intro-full-stack-demo</code> (skip if you did it on the last slide)</p>
@@ -482,7 +484,7 @@ cat docker-compose.yml</pre>
     <ul>
       <li>"The curriculum starts with <code>version: "3.9"</code>. Today's Compose ignores that line and prints a warning, so we leave it out."</li>
       <li>"The curriculum's first version has a different user name; later it uses <code>cp_user</code>, so we use <code>cp_user</code> everywhere."</li>
-      <li>"The curriculum's file has no volume for the database, so every <code>docker compose down</code> would throw your users and tasks away. We keep the <code>task_data</code> volume you already have, same as the Pokedex."</li>
+      <li>Point at the blue card: "The <code>task_data</code> volume stays, same as the Pokedex, so <code>down</code> never throws your users and tasks away."</li>
     </ul>
     <p>Don't explain each key yet: the next slide does. Say: "Same two services. Gone: <code>build: ./db</code> and the healthcheck. Kept: the <code>task_data</code> volume. New: <code>image</code>, <code>container_name</code>, <code>command</code>." The password is still written here for now; it moves to <code>.env</code> in a few minutes.</p>
     <p><b>YAML tip:</b> indentation is the structure. A tab or a wrong indent = Compose error "yaml: line N".</p>
