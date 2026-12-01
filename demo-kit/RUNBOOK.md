@@ -1,6 +1,6 @@
 # Live demo runbook: the Task Manager goes full stack
 
-**The story:** Lecture 1 opens with a tour of the class project. Students arrive with the Project Layout template (React client, Django server, a Postgres Dockerfile) that doesn't run as one app.
+**The story:** Lecture 1 opens by cloning the starter (github.com/kabeier/task-manager-starter: the Project Layout template run with the Pokedex's Docker Compose setup) and a tour of the class project. Students arrive with the Project Layout template (React client, Django server, a Postgres Dockerfile) that doesn't run as one app.
 - **Day 1 · Thu Dec 3:** Lecture 1 puts Postgres + Django (on Gunicorn) in Docker Compose. Lecture 2 adds Nginx, which serves the React build and proxies `/api/`.
 - **Day 2 · Fri Dec 4:** Lecture 3 connects React to Django with token auth. Lecture 4 adds CRUD for each user's own tasks.
 
@@ -25,7 +25,7 @@ docker stop $(docker ps -q --filter name=code-platoon-portal)
 # 2. Leftovers from a dry run (fine if it says "No such container")
 docker rm -f django-container postgres-container nginx-container
 # 3. Pull the images on good Wi-Fi (node:24 is 1.14 GB)
-docker pull python:3.13-trixie && docker pull postgres:15 && docker pull node:24 && docker pull nginx:alpine
+docker pull python:3.15.2-slim-trixie && docker pull python:3.13-trixie && docker pull postgres:15 && docker pull node:24 && docker pull nginx:alpine
 # 4. The demo folder at the start
 cd /mnt/storage/CP/new_Lectures/intro-full-stack-demo
 git fetch code --tags --force
@@ -38,8 +38,10 @@ git reset --hard l1-0-start
 2. Reset:
    ```bash
    docker compose down -v
+   docker volume rm intro-full-stack-demo_task_data   # the starter's volume (later compose files don't list it)
    git reset --hard l1-0-start
    rm -f server/.env
+   docker run --rm -v $PWD/server:/s alpine sh -c 'find /s -name __pycache__ -type d -exec rm -rf {} +'   # root-owned leftovers
    rm -rf client/dist     # permission denied? docker run --rm -v $PWD/client:/w alpine rm -rf /w/dist
    ```
 3. Chrome: DevTools → Application → Local Storage → `http://localhost` → right-click → Clear.
@@ -48,9 +50,11 @@ git reset --hard l1-0-start
 
 ### Before class
 ```bash
-docker rm -f django-container postgres-container nginx-container           # dry-run leftovers ("No such container" is fine)
 cd /mnt/storage/CP/new_Lectures/intro-full-stack-demo
-git reset --hard l1-0-start
+docker compose down -v; docker rm -f django-container postgres-container nginx-container   # dry-run leftovers (errors are fine)
+docker volume rm intro-full-stack-demo_task_data   # the starter's volume (fine if "no such volume")
+git reset --hard l1-0-start          # = the task-manager-starter repo
+rm -f server/.env
 code .
 ```
 - Ports 8000, 5433 and 5173 free (see Setup step 1).
@@ -60,31 +64,32 @@ code .
 | Slide (~min) | Do | Say |
 |---|---|---|
 | 1 (0) | Press T | "Tour of the class project first, then the back end + database in Compose." |
-| 2 (1) | Diagram: red bar first, then left to right | "Today two separate halves. By Friday one app, three containers." |
-| 3 (2) | VS Code: expand `client/src`, `db/`, `server/` | "services/ is empty, db/ goes today, .env gets the password." |
-| 4 (4) | `settings.py`, `urls.py` | "authtoken, AppUser, HOST is a container name, **no password**, the test endpoint." |
-| 5 (6) | `user_app/views.py` + `task_app/views.py` side by side | "UserView protects everything. request.user.tasks = only hers. CreateUser needs a token: Lecture 3." |
-| 6 (9) | `router.jsx`, `App.jsx`, the two pages | "App holds user and shares it with the Outlet context." |
-| 7 (11) | 2nd terminal: `cd client && npm run dev`; fake sign-up, Console shows the password, add a task, refresh → gone; Network tab empty | "Every fake line becomes a real request by Friday." Ctrl+C when done. |
-| 8 (14) | Walk the table | "You know Compose. Only these rows are new. down empties the database here." |
-| 9 (16) | Type the Dockerfile, or `git reset --hard l1-1-compose`; delete `db/` | "Gunicorn instead of runserver." |
-| 10 (18) | Show `docker-compose.yml` | Read both yellow tags neutrally (no `version:`; `cp_user`). |
-| 11 (20) | — | image, container_name, `sh -c`, `task_api.wsgi`, `--bind`, `--reload`. |
-| 12 (22) | `docker compose up -d --build` → `ps` → browser test → login curl → `logs -f backend`, Ctrl+C | "200 needs no database. 500: no password supplied." |
-| 13 (25) | Activity, 5 min (while slow laptops build) | "React fakes it today; Django already does it for real." |
-| 14 (30) | Type `server/.env` (or `cp server/.env.example server/.env`); add `env_file` ×2 | `git status`: .env must not be listed. |
-| 15 (32) | `git reset --hard l1-2-env` (or type); `docker compose up -d` | Why `import os` (yellow tag). |
-| 16 (34) | Login curl → 500 → `docker exec -it django-container bash` → makemigrations → migrate → exit → curl → **404** | "404 is good news." At `l1-2-env` makemigrations says "No changes detected". |
-| 17 (37) | Optional `docker compose down` | "No named volume: the database is empty next time. Keep it running for Lecture 2." |
-| 18 (39) | Homework | Same list as Lecture 2's last slide. |
+| 2 (1) | Paste the starter link in chat. `docker compose up -d --build` → `docker compose exec backend python manage.py makemigrations` → `... migrate` → browser `localhost:8000/api/v1/test/` | "Brand-new app, same Docker setup as the Pokedex. Start it now; we tour while it builds." |
+| 3 (3) | Diagram: red bar first, then left to right | "Today two separate halves. By Friday one app, three containers." |
+| 4 (4) | VS Code: expand `client/src`, `db/`, `server/`, `docker-compose.yml` | "The Pokedex setup plus a client folder. services/ is empty." |
+| 5 (6) | `settings.py`, `urls.py` | "authtoken, AppUser, HOST 'db', the password written in the file, the test endpoint." |
+| 6 (8) | `user_app/views.py` + `task_app/views.py`; optional sign-up curl → 401 | "UserView protects everything. request.user.tasks = only hers. CreateUser needs a token: Lecture 3." |
+| 7 (10) | `router.jsx`, `App.jsx`, the two pages | "App holds user and shares it with the Outlet context." |
+| 8 (12) | 2nd terminal: `cd client && npm run dev`; fake sign-up, Console shows the password, add a task, refresh → gone | "Every fake line becomes a real request by Friday." Ctrl+C when done. |
+| 9 (14) | Walk the table | "You know this file. Only these rows change. After today, down empties the database." |
+| 10 (16) | Type the Dockerfile, or `git reset --hard l1-1-compose`; delete `db/` | "Gunicorn instead of runserver." |
+| 11 (18) | Show `docker-compose.yml` | Read both yellow tags neutrally (no `version:`; `cp_user`). |
+| 12 (20) | — | image, container_name, `sh -c`, `task_api.wsgi`, `--bind`, `--reload`. |
+| 13 (22) | `docker compose up -d --build` → `ps` → test → login curl **404** → `logs backend` | "Recreated with our names. Still 404: the data came along. Gunicorn in the log." |
+| 14 (25) | Activity, 5 min (while slow laptops build) | "React fakes it today; Django already does it for real." |
+| 15 (30) | Type `server/.env` (or `cp server/.env.example server/.env`); add `env_file` ×2 | `git status`: .env must not be listed. |
+| 16 (32) | `git reset --hard l1-2-env` (or type); `docker compose up -d`; login still 404 | `import os` (yellow tag). HOST 'db' → 'postgres-container'. |
+| 17 (34) | `docker compose down` → `up -d` → login **500** → `docker exec -it django-container bash` → makemigrations (*No changes detected*) → migrate → exit → **404** | "No named volume now: down = empty database." |
+| 18 (37) | — | "Three things that differ." Keep it running for Lecture 2. |
+| 19 (39) | Homework | Same list as Lecture 2's last slide. |
 
 ### Time checks
-- **~min 14:** tour done. Running late? Skip the live `npm run dev` on slide 7 (the table says it all).
+- **~min 14:** tour done. Running late? Skip the live `npm run dev` on slide 8 (the table says it all).
 - **~min 25:** `docker compose up` done. Still building? Start the activity while it builds.
 - **~min 34:** settings done. If not: `git reset --hard l1-2-env && (test -f server/.env || cp server/.env.example server/.env) && docker compose up -d`.
 
 ### Things to expect
-- `port is already allocated`: something holds 8000 or 5433. `docker ps`, stop it.
+- `port is already allocated`: something holds 8000 or 5433, usually the Pokedex. `docker compose down` in that folder (its data stays in its volume).
 - `Conflict … container name "/postgres-container" already in use`: `docker rm -f postgres-container django-container`.
 - `127.0.0.1:8000` → **400** (ALLOWED_HOSTS). Use `localhost`.
 - No `import os`: `NameError … Did you forget to import 'os'?`; the container exits, `ps` hides it, `ps -a` shows Exited (3). Fix the file, then `up -d`.

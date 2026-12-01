@@ -67,10 +67,13 @@
 
   <h3 style="margin-top:0">Before Lecture 1: your starting code</h3>
   <section class="install">
-    <p>Lecture 1 starts from the <b>Project Layout</b> template (client, server, db). Made it already? Use yours. If not, or if it doesn't run, clone the class copy:</p>
-    <div class="cmdwrap"><pre class="cmd"><code>git clone -b start https://github.com/kabeier/intro-full-stack-code.git task-manager
-cd task-manager</code></pre><button type="button" class="copy">Copy</button></div>
-    <p>Behind? Every lecture's finished code is a branch: <code>lecture-1-compose-back-end</code>, <code>lecture-2-compose-full-stack</code>, <code>lecture-3-authentication</code>, <code>lecture-4-crud</code>. Swap the branch name after <code>-b</code>. The <a href="https://github.com/kabeier/intro-full-stack-code#readme" target="_blank" rel="noopener">repo's README</a> lists how to run each one and every place it differs from the curriculum.</p>
+    <p>Lecture 1 starts from the <b>starter code</b>: the Task app made for this unit, with the same Docker Compose setup as the Pokedex. Clone it and run it like the Pokedex:</p>
+    <div class="cmdwrap"><pre class="cmd"><code>git clone https://github.com/kabeier/task-manager-starter.git
+cd task-manager-starter
+docker compose up -d --build
+docker compose exec backend python manage.py makemigrations
+docker compose exec backend python manage.py migrate</code></pre><button type="button" class="copy">Copy</button></div>
+    <p>Behind? Every lecture's finished code is a branch of the <a href="https://github.com/kabeier/intro-full-stack-code" target="_blank" rel="noopener">class code</a> (<code>git clone -b &lt;branch&gt; https://github.com/kabeier/intro-full-stack-code.git task-manager</code>): <code>lecture-1-compose-back-end</code>, <code>lecture-2-compose-full-stack</code>, <code>lecture-3-authentication</code>, <code>lecture-4-crud</code>. Swap the branch name after <code>-b</code>. The <a href="https://github.com/kabeier/intro-full-stack-code#readme" target="_blank" rel="noopener">repo's README</a> lists how to run each one and every place it differs from the curriculum.</p>
     <p class="fail"><b>If this breaks:</b> "port is already allocated" when you start Compose = something else uses 5433, 8000 or 80. Stop it (<code>docker ps</code> shows what), then run <code>docker compose up -d</code> again.</p>
   </section>
 

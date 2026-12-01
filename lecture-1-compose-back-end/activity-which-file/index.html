@@ -86,14 +86,14 @@
         "<b style='display:inline;font-size:inherit;color:#13795b'>REAL.</b> <code>createBrowserRouter</code>: <code>path:\"home\"</code> under the <code>/</code> route that renders App."
     ],
     [
-        "Django looks for the database at <code>postgres-container</code>, port 5432.",
+        "Django finds the database at <code>db</code>, port 5432.",
         "settings.py",
-        "<b style='display:inline;font-size:inherit;color:#13795b'>REAL.</b> <code>DATABASES</code> HOST. It works because <code>container_name: postgres-container</code> in the compose file gives Postgres that name."
+        "<b style='display:inline;font-size:inherit;color:#13795b'>REAL.</b> <code>DATABASES</code> HOST <code>'db'</code>, the service name, like the Pokedex. Today it becomes <code>'postgres-container'</code>, the name from <code>container_name</code>."
     ],
     [
-        "One command starts Django on Gunicorn and Postgres together.",
+        "One command starts Django and Postgres together, Postgres first.",
         "docker-compose.yml",
-        "<b style='display:inline;font-size:inherit;color:#13795b'>REAL (since today).</b> <code>docker compose up -d --build</code>. Gunicorn comes from the backend's <code>command:</code>."
+        "<b style='display:inline;font-size:inherit;color:#13795b'>REAL.</b> <code>docker compose up -d --build</code>, the Pokedex setup. Today the backend's <code>command:</code> swaps runserver for Gunicorn."
     ],
     [
         "Signing up needs a token, but you only get a token by signing up.",
@@ -106,9 +106,9 @@
         "<b style='display:inline;font-size:inherit;color:#c8372d'>FAKE.</b> The button only runs <code>setUser(null)</code>. Real logout (delete the token, leave /home) in Lecture 3."
     ],
     [
-        "Bonus: Django can't log in to Postgres: <i>no password supplied</i> (a 500).",
+        "Bonus: the database password, <code>'password'</code>, is written where GitHub will see it.",
         "settings.py",
-        "<b style='display:inline;font-size:inherit;color:#13795b'>Today's fix.</b> <code>DATABASES</code> has no <code>PASSWORD</code>. We add <code>os.environ.get('POSTGRES_PASSWORD')</code>, filled from <code>server/.env</code>."
+        "<b style='display:inline;font-size:inherit;color:#13795b'>REAL, and today's fix.</b> <code>DATABASES</code> <code>'PASSWORD': 'password'</code>. It becomes <code>os.environ.get('POSTGRES_PASSWORD')</code>, filled from <code>server/.env</code>."
     ]
   ]
   let i = 0

@@ -46,17 +46,70 @@
     </ul>
     <div style="border:3px solid #e03131;background:#2a1215;border-radius:8px;padding:8px 14px;margin:10px 0">
       <p style="margin:0 0 6px"><b style="color:#ff6b6b">▶ RUN ON YOUR LAPTOP</b> · before class, in <code>intro-full-stack-demo</code></p>
-      <pre style="margin:0;font-size:15px;line-height:1.5;white-space:pre-wrap">docker rm -f django-container postgres-container   # leftovers from the dry run (ok if "No such container")
+      <pre style="margin:0;font-size:15px;line-height:1.5;white-space:pre-wrap">docker compose down -v; docker rm -f django-container postgres-container   # dry-run leftovers (errors are fine)
 git reset --hard l1-0-start
+rm -f server/.env
 code .</pre>
     </div>
     <p>Say: "Two lectures today. This one: the project tour, then the back end and database in Compose. Next lecture: the front end and Nginx join the same file. Tomorrow: real login, then real tasks." Press <b>T</b>.</p>
-    <p>Check: "Who has the Project Layout project running?" It was the prework. Anyone who doesn't: clone the <code>start</code> branch of the class code (link on the class site) and follow along.</p>
+    <p>Next slide: everyone clones the starter repo. The app is new to them; the tour comes right after.</p>
   </aside>
 </section>
 
 <!-- ============ THE CLASS PROJECT + WHAT IS NEW (1–16) ============ -->
-<section class="slide diagram" data-seg="The class project" data-at="1">
+<section class="slide" data-seg="The class project" data-at="1">
+  <h2 class="tight">Get the starter code</h2>
+  <div class="cols wide-left">
+    <div>
+      <p style="font-size:30px;margin:0 0 14px"><a href="https://github.com/kabeier/task-manager-starter" target="_blank" rel="noopener"><b>github.com/kabeier/task-manager-starter</b></a></p>
+<pre class="term" style="font-size:19px"><span class="p">$</span> git clone https://github.com/kabeier/task-manager-starter.git
+<span class="p">$</span> cd task-manager-starter
+<span class="p">$</span> docker compose up -d --build
+<span class="o"> Container task-manager-starter-db-1  Healthy
+ Container task-manager-starter-backend-1  Started</span>
+<span class="p">$</span> docker compose exec backend python manage.py makemigrations
+<span class="p">$</span> docker compose exec backend python manage.py migrate
+<span class="o">  …
+  Applying task_app.0002_initial... OK</span>
+
+<span class="c">browser: http://localhost:8000/api/v1/test/</span>
+<span class="o">{"connected": true}</span></pre>
+    </div>
+    <div>
+      <div class="card blue tight">
+        <h3>A brand-new app for this unit</h3>
+        <p>React client + Django API + Postgres</p>
+        <p>Runs <b>exactly like the Pokedex</b>: same <code>docker-compose.yml</code> setup, same commands</p>
+      </div>
+      <div class="card red tight" style="margin-top:16px">
+        <h3>Start it now</h3>
+        <p>The first build takes a minute. We tour the code while it runs</p>
+        <p>"Port is already allocated"? <code>docker compose down</code> in your Pokedex folder first</p>
+      </div>
+    </div>
+  </div>
+  <aside class="notes">
+    <p class="plan"><b>The plan:</b> Everyone clones the starter repo and starts it the Pokedex way, so it's built and running by the time the tour reaches the back end.</p>
+    <p><b>** HANDS-ON, start it and move on. **</b> Paste the repo link in chat. Don't wait for every laptop: the build runs while you tour.</p>
+    <div style="border:3px solid #e03131;background:#2a1215;border-radius:8px;padding:8px 14px;margin:10px 0">
+      <p style="margin:0 0 6px"><b style="color:#ff6b6b">▶ RUN ON YOUR LAPTOP</b> · in <code>intro-full-stack-demo</code> at <code>l1-0-start</code> (same code as the starter repo)</p>
+      <pre style="margin:0;font-size:15px;line-height:1.5;white-space:pre-wrap">docker compose up -d --build
+docker compose exec backend python manage.py makemigrations
+docker compose exec backend python manage.py migrate
+# browser: http://localhost:8000/api/v1/test/  → {"connected": true}</pre>
+    </div>
+    <table style="border-collapse:collapse;font-size:19px;margin:8px 0">
+      <tr><th style="text-align:left;padding:3px 8px">Say</th></tr>
+      <tr><td style="padding:3px 8px">"This app was made for this unit. You've never seen the code, so we tour it first."</td></tr>
+      <tr><td style="padding:3px 8px">"The Docker setup is the one you finished Back-End with: a <code>db</code> service built from <code>db/Dockerfile</code>, a <code>backend</code> service on <code>runserver</code>, a named volume, a healthcheck. Same commands."</td></tr>
+      <tr><td style="padding:3px 8px">"Compose waits for the database to be <b>Healthy</b>, then starts Django. Migrations run inside the backend container, like always."</td></tr>
+      <tr><td style="padding:3px 8px">"Still running the Pokedex? It holds 8000 and 5433. <code>docker compose down</code> there first (your Pokedex data stays in its volume)."</td></tr>
+    </table>
+    <p>Behind later? The <code>start</code> branch of the class code is the same code.</p>
+  </aside>
+</section>
+
+<section class="slide diagram" data-seg="The class project" data-at="3">
   <img src="../diagrams/DC1-00-class-project.png" alt="The class project: one Task app, three containers by Friday. Maria signs up, logs in, and her tasks are saved in Postgres. Each lecture connects one more piece. A row of four boxes with arrows: the browser (Maria, localhost) goes to nginx-container (client/, the React build in dist/, Lecture 2), which sends /api/ requests to django-container (server/: task_api, user_app, task_app, Lecture 1), which talks to postgres-container (task_db, users and tasks, Lecture 1). Below: Lecture 3, Authentication: sign up and log in for real, the token rides along with every request. Lecture 4, CRUD: create, edit, delete tasks, saved in Postgres, they survive a refresh. At the bottom in red: right now (the template) React fakes the login and the tasks; Django and Postgres are not connected.">
   <div class="src">diagrams/DC1-00-class-project.tldr</div>
   <aside class="notes">
@@ -72,7 +125,7 @@ code .</pre>
   </aside>
 </section>
 
-<section class="slide" data-seg="The class project" data-at="2">
+<section class="slide" data-seg="The class project" data-at="4">
   <h2 class="tight">The Project Layout: three folders</h2>
   <div class="cols wide-left">
 <pre class="code" style="font-size:19px;line-height:1.35">root/
@@ -83,18 +136,18 @@ code .</pre>
 │       ├── pages/       <span class="c"># AuthPage, HomePage</span>
 │       ├── <b class="ours">services/</b>    <span class="c"># API calls: empty for now</span>
 │       ├── App.jsx · router.jsx · main.jsx
-├── <b class="ours">db/Dockerfile</b>      <span class="c"># deleted today</span>
+├── <b class="ours">db/Dockerfile</b>      <span class="c"># replaced by image: today</span>
 ├── server/            <span class="c"># Django</span>
-│   ├── Dockerfile · requirements.txt
-│   ├── <b class="ours">.env</b>           <span class="c"># filled in today</span>
+│   ├── <b class="ours">Dockerfile</b> · .dockerignore · requirements.txt
+│   ├── <b class="new">.env</b>           <span class="c"># new today</span>
 │   ├── task_api/      <span class="c"># settings.py, urls.py</span>
 │   ├── user_app/      <span class="c"># AppUser + sign up / log in</span>
 │   └── task_app/      <span class="c"># Task + the task API</span>
-└── <b class="new">docker-compose.yml</b>  <span class="c"># new today</span></pre>
+└── <b class="ours">docker-compose.yml</b>  <span class="c"># the Pokedex setup, changed today</span></pre>
     <div>
       <div class="card blue tight">
         <h3>You've seen this shape</h3>
-        <p>Back-End unit: <code>server/</code> + <code>db/</code> + a compose file (the Pokedex)</p>
+        <p><code>server/</code> + <code>db/</code> + <code>docker-compose.yml</code> = the Pokedex setup</p>
         <p>New: a <code>client/</code> folder next to it. <b>One repo, both halves</b></p>
       </div>
       <div class="card green tight" style="margin-top:16px">
@@ -113,15 +166,15 @@ code .</pre>
       <tr><th style="text-align:left;padding:3px 8px">Click in VS Code</th><th style="text-align:left;padding:3px 8px">Say</th></tr>
       <tr><td style="padding:3px 8px"><code>client/</code></td><td style="padding:3px 8px">"The React app from the Front-End unit: Vite, react-router, react-bootstrap, axios already installed."</td></tr>
       <tr><td style="padding:3px 8px"><code>client/src/services/</code></td><td style="padding:3px 8px">"Empty. API calls go in their own file, not inside components. Lecture 3 writes them."</td></tr>
-      <tr><td style="padding:3px 8px"><code>db/Dockerfile</code></td><td style="padding:3px 8px">"In Back-End you built Postgres from a Dockerfile like this. Today we use the official image straight from the compose file, so this folder goes."</td></tr>
+      <tr><td style="padding:3px 8px"><code>db/Dockerfile</code> + <code>docker-compose.yml</code></td><td style="padding:3px 8px">"Exactly your Pokedex setup: Postgres built from a Dockerfile, Django on runserver, a named volume, a healthcheck. Today we change it: the official Postgres image, Gunicorn, our own container names, the password in .env."</td></tr>
       <tr><td style="padding:3px 8px"><code>server/</code></td><td style="padding:3px 8px">"A Django project, <code>task_api</code>, with two apps: <code>user_app</code> and <code>task_app</code>. Same pieces as the Pokedex: models, serializers, views, urls."</td></tr>
-      <tr><td style="padding:3px 8px"><code>server/.env</code></td><td style="padding:3px 8px">"Empty or missing. Today the database password goes here."</td></tr>
+      <tr><td style="padding:3px 8px"><code>server/.env</code> (not there yet)</td><td style="padding:3px 8px">"Today the database password moves out of settings.py into this file."</td></tr>
     </table>
     <p>About 2 minutes. Don't open every file: the next slides do.</p>
   </aside>
 </section>
 
-<section class="slide" data-seg="The class project" data-at="4">
+<section class="slide" data-seg="The class project" data-at="6">
   <h2 class="tight">The server: what's already wired up</h2>
   <div class="cols">
     <div>
@@ -136,8 +189,9 @@ code .</pre>
 DATABASES = { 'default': {
     'NAME': 'task_db',
     'USER': 'cp_user',
-    <b class="ours">'HOST': 'postgres-container'</b>,
-    'PORT': '5432' } }   <span class="c"># no PASSWORD!</span></pre>
+    <b class="ours">'PASSWORD': 'password'</b>,
+    <b class="ours">'HOST': 'db'</b>,
+    'PORT': '5432' } }</pre>
     </div>
     <div>
       <p class="fname">task_api/urls.py</p>
@@ -148,8 +202,8 @@ path('api/v1/users/', include('user_app.urls')),</pre>
       <div class="card blue tight" style="margin-top:14px">
         <h3>Look for</h3>
         <p><b>authtoken</b> = DRF tokens, like your Trainer app</p>
-        <p><b>HOST</b> = a container name (a new name today)</p>
-        <p><b>No password</b> = our first error today</p>
+        <p><b>HOST 'db'</b> = the service name, like the Pokedex</p>
+        <p><b>The password</b> is written in the code. Today: <code>.env</code></p>
         <p><b>api/v1/test/</b> = answers <code>{"connected": true}</code>, no database</p>
       </div>
     </div>
@@ -160,14 +214,14 @@ path('api/v1/users/', include('user_app.urls')),</pre>
       <tr><th style="text-align:left;padding:3px 8px">Point at (in VS Code)</th><th style="text-align:left;padding:3px 8px">Say</th></tr>
       <tr><td style="padding:3px 8px"><code>rest_framework.authtoken</code></td><td style="padding:3px 8px">"Token auth, same as the Back-End auth lesson. Django makes a token; the client sends it in the <code>Authorization</code> header."</td></tr>
       <tr><td style="padding:3px 8px"><code>AUTH_USER_MODEL</code></td><td style="padding:3px 8px">"Our own user model, <code>AppUser</code>: like your <code>Trainer</code>, log in with an email."</td></tr>
-      <tr><td style="padding:3px 8px"><code>'HOST': 'postgres-container'</code></td><td style="padding:3px 8px">"In Back-End HOST was <code>'db'</code>, the service name. Here it's a <b>container name</b> we'll set in the compose file. Both work inside a Compose network."</td></tr>
-      <tr><td style="padding:3px 8px">no <code>PASSWORD</code></td><td style="padding:3px 8px">"Remember this. When we start it, Postgres asks for a password and Django has none: a 500. We fix it with <code>.env</code>."</td></tr>
+      <tr><td style="padding:3px 8px"><code>'HOST': 'db'</code></td><td style="padding:3px 8px">"The service name, same as the Pokedex. Today we give the containers our own names and HOST becomes <code>'postgres-container'</code>."</td></tr>
+      <tr><td style="padding:3px 8px"><code>'PASSWORD': 'password'</code></td><td style="padding:3px 8px">"The password is in a file that goes to GitHub. Today it moves to <code>server/.env</code>, which never does."</td></tr>
       <tr><td style="padding:3px 8px"><code>connection</code> in urls.py</td><td style="padding:3px 8px">"A tiny view that returns <code>{"connected": true}</code>. It never touches the database, so it's our first test that Django is up."</td></tr>
     </table>
   </aside>
 </section>
 
-<section class="slide" data-seg="The class project" data-at="6">
+<section class="slide" data-seg="The class project" data-at="8">
   <h2 class="tight">Every endpoint React will call</h2>
   <table class="dbt mini" style="font-size:20px">
     <tr><th>Request</th><th>View</th><th>Token?</th><th>Answers</th></tr>
@@ -204,10 +258,16 @@ class AllTasks(<b class="new">UserView</b>):
       <tr><td style="padding:3px 8px"><code>CreateUser</code>, top of views.py</td><td style="padding:3px 8px">"Look: <code>IsAuthenticated</code> on sign-up. You need a token to get a token. We'll hit that wall in Lecture 3 and fix it. Keep it in mind."</td></tr>
     </table>
     <p>Students used <code>curl</code> in Back-End. "This week the caller is React, not curl."</p>
+    <p><b>Optional, if your stack is up</b> (slide 2): show the sign-up wall for real.</p>
+    <div style="border:3px solid #e03131;background:#2a1215;border-radius:8px;padding:8px 14px;margin:10px 0">
+      <p style="margin:0 0 6px"><b style="color:#ff6b6b">▶ RUN ON YOUR LAPTOP</b> · in <code>intro-full-stack-demo</code> at <code>l1-0-start</code></p>
+      <pre style="margin:0;font-size:15px;line-height:1.5;white-space:pre-wrap">curl -s -w " %{http_code}\n" -X POST http://localhost:8000/api/v1/users/create/ -H "Content-Type: application/json" -d '{"email":"maria@example.com","password":"pw"}'
+# {"detail":"Authentication credentials were not provided."} 401</pre>
+    </div>
   </aside>
 </section>
 
-<section class="slide" data-seg="The class project" data-at="9">
+<section class="slide" data-seg="The class project" data-at="10">
   <h2 class="tight">The client: two pages, one <code>user</code></h2>
   <div class="cols wide-left">
 <pre class="code" style="font-size:19px;line-height:1.4"><span class="c">router.jsx</span>
@@ -240,7 +300,7 @@ class AllTasks(<b class="new">UserView</b>):
   </aside>
 </section>
 
-<section class="slide" data-seg="The class project" data-at="11">
+<section class="slide" data-seg="The class project" data-at="12">
   <h2 class="tight">Everything in React is fake (for now)</h2>
   <table class="dbt mini" style="font-size:20px">
     <tr><th>File</th><th>The fake line</th><th>What really happens</th><th>Real in</th></tr>
@@ -251,7 +311,7 @@ class AllTasks(<b class="new">UserView</b>):
     <tr><td>TaskForm.jsx</td><td><code>id: crypto.randomUUID()</code></td><td>React invents the id. Django should</td><td class="pk" style="white-space:nowrap">Lecture 4</td></tr>
   </table>
   <div class="card red tight" style="margin-top:18px">
-    <h3>Try it: <code>cd client</code> → <code>npm run dev</code></h3>
+    <h3>Try it: <code>cd client</code> → <code>npm install</code> → <code>npm run dev</code></h3>
     <p>Log in as anyone → add a task → <b>refresh</b> → the email and the new task are gone. Nothing is saved anywhere.</p>
   </div>
   <aside class="notes">
@@ -260,6 +320,7 @@ class AllTasks(<b class="new">UserView</b>):
     <div style="border:3px solid #e03131;background:#2a1215;border-radius:8px;padding:8px 14px;margin:10px 0">
       <p style="margin:0 0 6px"><b style="color:#ff6b6b">▶ RUN ON YOUR LAPTOP</b> · in <code>intro-full-stack-demo</code> at <code>l1-0-start</code> (a 2nd terminal)</p>
       <pre style="margin:0;font-size:15px;line-height:1.5;white-space:pre-wrap">cd client
+npm install        # students' fresh clone needs it; your demo folder already has node_modules
 npm run dev        # open the Local URL it prints (5173; if busy, Vite picks the next port)
 # browser: maria@example.com / anything → CREATE ACCOUNT
 # DevTools Console: {email: 'maria@example.com', password: 'anything'} 'CREATE ACCT'
@@ -278,19 +339,19 @@ npm run dev        # open the Local URL it prints (5173; if busy, Vite picks the
 </section>
 
 <section class="slide" data-seg="What's new in Compose" data-at="14">
-  <h2 class="tight">You know Compose. Here's what's new</h2>
+  <h2 class="tight">You know this Compose file. Here's what changes</h2>
   <table class="dbt mini" style="font-size:20px">
-    <tr><th></th><th>Back-End (the Pokedex)</th><th>Today (the Task app)</th></tr>
+    <tr><th></th><th>The starter (= the Pokedex)</th><th>End of today</th></tr>
     <tr><td><b>Postgres</b></td><td><code>build: ./db</code> + <code>db/Dockerfile</code></td><td class="pk"><code>image: postgres:15</code>, no Dockerfile</td></tr>
     <tr><td><b>Django runs on</b></td><td><code>runserver</code></td><td class="pk"><b>Gunicorn</b>, set with <code>command:</code></td></tr>
-    <tr><td><b>Names</b></td><td><code>pokedex-db-1</code> · HOST <code>'db'</code></td><td class="pk"><code>container_name:</code> · HOST <code>'postgres-container'</code></td></tr>
+    <tr><td><b>Names</b></td><td><code>task-manager-starter-db-1</code> · HOST <code>'db'</code></td><td class="pk"><code>container_name:</code> · HOST <code>'postgres-container'</code></td></tr>
     <tr><td><b>Password</b></td><td>written in settings.py</td><td class="pk"><code>server/.env</code> + <code>env_file:</code></td></tr>
     <tr><td><b>Shell inside</b></td><td><code>docker compose exec backend bash</code></td><td><code>docker exec -it django-container bash</code> (both work)</td></tr>
-    <tr><td><b>Data</b></td><td>named volume <code>pokedex_data</code></td><td>no volume: <code>down</code> empties the database</td></tr>
+    <tr><td><b>Data</b></td><td>named volume <code>task_data</code> + healthcheck</td><td class="pk">no volume: <code>down</code> empties the database</td></tr>
   </table>
   <p class="bottomline">Same commands as before: <code>up -d --build</code>, <code>ps</code>, <code>logs -f backend</code>, <code>down</code>.</p>
   <aside class="notes">
-    <p class="plan"><b>The plan:</b> Skip what they already know. Compare the Pokedex compose setup from the Back-End unit with today's, row by row, so only the new parts get time.</p>
+    <p class="plan"><b>The plan:</b> Skip what they already know. The starter runs the Pokedex way; compare it with where today ends, row by row, so only the new parts get time.</p>
     <table style="border-collapse:collapse;font-size:19px;margin:8px 0">
       <tr><th style="text-align:left;padding:3px 8px">Row</th><th style="text-align:left;padding:3px 8px">Say</th></tr>
       <tr><td style="padding:3px 8px">Postgres</td><td style="padding:3px 8px">"The official image already reads <code>POSTGRES_USER</code>, <code>POSTGRES_PASSWORD</code>, <code>POSTGRES_DB</code>. A Dockerfile that only sets those adds nothing."</td></tr>
@@ -298,9 +359,9 @@ npm run dev        # open the Local URL it prints (5173; if busy, Vite picks the
       <tr><td style="padding:3px 8px">Names</td><td style="padding:3px 8px">"We name the containers ourselves, so the names are short and the same on every laptop. Django uses the db's container name as HOST."</td></tr>
       <tr><td style="padding:3px 8px">Password</td><td style="padding:3px 8px">"You used <code>.env</code> for API keys in lesson 8. Now the database password moves there too, and Compose loads it."</td></tr>
       <tr><td style="padding:3px 8px">Shell inside</td><td style="padding:3px 8px">"The curriculum uses <code>docker exec</code> with the container name. Your <code>docker compose exec backend</code> still works."</td></tr>
-      <tr><td style="padding:3px 8px">Data</td><td style="padding:3px 8px">"<b>Watch out.</b> In Back-End, <code>down</code> kept your data (only <code>down -v</code> wiped it). This file has no named volume, so <code>down</code> = an empty database: run <code>migrate</code> again."</td></tr>
+      <tr><td style="padding:3px 8px">Data</td><td style="padding:3px 8px">"<b>Watch out.</b> The starter's <code>down</code> keeps your data in <code>task_data</code> (only <code>down -v</code> wipes it). The curriculum's new file has no named volume, so after today <code>down</code> = an empty database: run <code>migrate</code> again. We'll see it happen."</td></tr>
     </table>
-    <p>The healthcheck from Back-End isn't here either: plain <code>depends_on</code>. Fine, because Django only connects on the first request that needs the database.</p>
+    <p>The healthcheck goes too: plain <code>depends_on</code>. Fine, because Django only connects on the first request that needs the database.</p>
   </aside>
 </section>
 
@@ -324,10 +385,10 @@ WORKDIR /app
 
 <b class="new">CMD ["gunicorn", "task_api.wsgi", "--bind", "0.0.0.0:8000"]</b></pre>
       <p class="fname" style="margin-top:16px">server/requirements.txt <span>one new line</span></p>
-<pre class="code">Django==6.0.1
-djangorestframework==3.16.1
+<pre class="code">Django==6.1.3
+djangorestframework==3.18.3
 <b class="new">gunicorn==27.0.1</b>
-psycopg==3.3.2 …</pre>
+psycopg==3.3.8 …</pre>
     </div>
     <div class="card blue tight">
       <h3>Do</h3>
@@ -348,7 +409,7 @@ psycopg==3.3.2 …</pre>
     </div>
     <table style="border-collapse:collapse;font-size:19px;margin:8px 0">
       <tr><th style="text-align:left;padding:3px 8px">Line</th><th style="text-align:left;padding:3px 8px">Say</th></tr>
-      <tr><td style="padding:3px 8px"><code>FROM python:3.13-trixie</code></td><td style="padding:3px 8px">Official Python image, <b>pinned</b>: 3.13 on Debian "trixie". The template had <code>python:latest</code>.</td></tr>
+      <tr><td style="padding:3px 8px"><code>FROM python:3.13-trixie</code></td><td style="padding:3px 8px">Official Python image, <b>pinned</b>: 3.13 on Debian "trixie" (the curriculum's image for this lesson). The starter had the Pokedex image, <code>python:3.15.2-slim-trixie</code>; both work with these packages.</td></tr>
       <tr><td style="padding:3px 8px"><code>WORKDIR /app</code></td><td style="padding:3px 8px">Every next line runs in <code>/app</code> inside the image.</td></tr>
       <tr><td style="padding:3px 8px"><code>RUN pip install --upgrade pip</code></td><td style="padding:3px 8px">Newest pip first.</td></tr>
       <tr><td style="padding:3px 8px"><code>COPY requirements.txt .</code></td><td style="padding:3px 8px">Only the list of packages, for now.</td></tr>
@@ -360,6 +421,7 @@ psycopg==3.3.2 …</pre>
       <li><code>pip freeze &gt; requirements.txt</code> writes <b>every</b> package in the venv. No venv? Add <code>gunicorn==27.0.1</code> by hand.</li>
       <li>The double space in <code>RUN  pip install</code> is the curriculum's; it's harmless.</li>
       <li><code>EXPOSE 8000</code> is gone: Compose publishes the port.</li>
+      <li>The <code>CMD</code> changes from <code>runserver</code> to <code>gunicorn</code>. The <code>.dockerignore</code> from the starter stays.</li>
     </ul>
   </aside>
 </section>
@@ -369,7 +431,7 @@ psycopg==3.3.2 …</pre>
   <span class="lab">YOUR TERMINAL · Lab step 2</span>
   <div class="cols wide-left">
     <div>
-      <p class="fname">docker-compose.yml <span>new file, in the project root</span></p>
+      <p class="fname">docker-compose.yml <span>replace the whole file</span></p>
 <pre class="code" style="font-size:17px;line-height:1.35;white-space:pre"><b class="new">services:
   db:
     image: postgres:15
@@ -418,7 +480,7 @@ cat docker-compose.yml</pre>
       <li>"The curriculum starts with <code>version: "3.9"</code>. Today's Compose ignores that line and prints a warning, so we leave it out."</li>
       <li>"The curriculum's first version has a different user name; later it uses <code>cp_user</code>, so we use <code>cp_user</code> everywhere."</li>
     </ul>
-    <p>Don't explain each key yet: the next two slides break it down. Say: "Two services. <code>db</code> comes from an image, <code>backend</code> is built from our Dockerfile."</p>
+    <p>Don't explain each key yet: the next slide does. Say: "Same two services. Gone: <code>build: ./db</code>, the named volume, the healthcheck. New: <code>image</code>, <code>container_name</code>, <code>command</code>." The password is still written here for now; it moves to <code>.env</code> in a few minutes.</p>
     <p><b>YAML tip:</b> indentation is the structure. A tab or a wrong indent = Compose error "yaml: line N".</p>
   </aside>
 </section>
@@ -459,8 +521,9 @@ backend:
   <span class="lab">YOUR TERMINAL · Lab step 3</span>
   <div class="cols wide-left">
 <pre class="term" style="font-size:18px"><span class="p">$</span> docker compose up -d --build
-<span class="o"> Image …-backend Built
- Network …_default Created
+<span class="o"> Image task-manager-starter-backend Built
+ Container task-manager-starter-db-1 Recreated
+ Container task-manager-starter-backend-1 Recreated
  Container postgres-container Started
  Container django-container Started</span>
 <span class="p">$</span> docker compose ps
@@ -470,48 +533,47 @@ django-container    backend  Up 7 seconds  0.0.0.0:8000-&gt;8000/tcp
 postgres-container  db       Up 8 seconds  0.0.0.0:5433-&gt;5432/tcp</span>
 
 <span class="c">browser: http://localhost:8000/api/v1/test/</span>
-<span class="o">{"connected": true}</span>                <span class="c">← 200, no database needed</span>
+<span class="o">{"connected": true}</span>                <span class="c">← 200</span>
 
-<span class="p">$</span> curl -s -o /dev/null -w "%{http_code}\n" -X POST \
+<span class="p">$</span> curl -s -w " %{http_code}\n" -X POST \
   http://localhost:8000/api/v1/users/login/ \
   -H "Content-Type: application/json" \
   -d '{"email":"maria@example.com","password":"pw"}'
-<span class="e">500</span>
-<span class="p">$</span> docker compose logs -f backend
-<span class="e">psycopg.OperationalError: … fe_sendauth: no password supplied</span></pre>
+<span class="o">"No user matching credentials" 404</span>  <span class="c">← the database answered</span>
+<span class="p">$</span> docker compose logs backend
+<span class="o">[INFO] Starting gunicorn 27.0.1 …</span></pre>
     <div class="card green tight">
       <h3>Same commands as the Pokedex</h3>
-      <p><code>up -d --build</code>, <code>ps</code>, <code>logs -f backend</code></p>
+      <p><code>up -d --build</code>, <code>ps</code>, <code>logs backend</code></p>
       <p>New in <code>ps</code>: <b>our</b> container names</p>
-      <h3 style="margin-top:12px">Why 500?</h3>
-      <p>Postgres has a password. <code>settings.py</code> doesn't send one. Yet.</p>
+      <h3 style="margin-top:12px">Still 404?</h3>
+      <p>Compose <b>recreated</b> the containers and carried the database's data over. Gunicorn now runs Django</p>
     </div>
   </div>
   <aside class="notes">
-    <p class="plan"><b>The plan:</b> Everyone starts both containers with one command. The test endpoint works; login fails with 500, and the log tells us why.</p>
-    <p><b>** HANDS-ON, about 4 minutes. **</b> The first build pulls Python + Postgres and runs pip: about 1 minute. Talk through the flags while it runs.</p>
+    <p class="plan"><b>The plan:</b> Everyone restarts the app with the new compose file. Same results as before (test 200, login 404), but now Gunicorn runs Django and the containers have our names.</p>
+    <p><b>** HANDS-ON, about 3 minutes. **</b> The new image pulls Python 3.13 and runs pip: about 1 minute.</p>
     <div style="border:3px solid #e03131;background:#2a1215;border-radius:8px;padding:8px 14px;margin:10px 0">
       <p style="margin:0 0 6px"><b style="color:#ff6b6b">▶ RUN ON YOUR LAPTOP</b> · in <code>intro-full-stack-demo</code> at <code>l1-1-compose</code></p>
       <pre style="margin:0;font-size:15px;line-height:1.5;white-space:pre-wrap">docker compose up -d --build
 docker compose ps
 # browser: http://localhost:8000/api/v1/test/
-curl -s -o /dev/null -w "%{http_code}\n" -X POST http://localhost:8000/api/v1/users/login/ -H "Content-Type: application/json" -d '{"email":"maria@example.com","password":"pw"}'
-docker compose logs -f backend     # Ctrl+C to stop watching</pre>
+curl -s -w " %{http_code}\n" -X POST http://localhost:8000/api/v1/users/login/ -H "Content-Type: application/json" -d '{"email":"maria@example.com","password":"pw"}'
+docker compose logs backend</pre>
     </div>
     <table style="border-collapse:collapse;font-size:19px;margin:8px 0">
       <tr><th style="text-align:left;padding:3px 8px">Point at</th><th style="text-align:left;padding:3px 8px">Say</th></tr>
-      <tr><td style="padding:3px 8px">"Network … Created"</td><td style="padding:3px 8px">"Compose made the network. We never typed it."</td></tr>
-      <tr><td style="padding:3px 8px"><code>ps</code> PORTS column</td><td style="padding:3px 8px">Host → container, exactly our two <code>ports</code> lines.</td></tr>
-      <tr><td style="padding:3px 8px">test endpoint 200</td><td style="padding:3px 8px">The view just returns JSON, it never touches the database.</td></tr>
-      <tr><td style="padding:3px 8px">login 500</td><td style="padding:3px 8px">Login queries the users table → needs the database.</td></tr>
-      <tr><td style="padding:3px 8px">log: <code>no password supplied</code></td><td style="padding:3px 8px">"Reading the log is the skill. Django reached Postgres, but sent no password." Ctrl+C.</td></tr>
+      <tr><td style="padding:3px 8px">"Recreated", then <code>postgres-container</code> Started</td><td style="padding:3px 8px">"Same services, new settings, so Compose replaced both containers. Now they have our names."</td></tr>
+      <tr><td style="padding:3px 8px"><code>ps</code> NAME column</td><td style="padding:3px 8px">"<code>django-container</code>, <code>postgres-container</code>: the names from <code>container_name</code>, not <code>task-manager-starter-db-1</code>."</td></tr>
+      <tr><td style="padding:3px 8px">login 404</td><td style="padding:3px 8px">"Login queries the users table, so the database answered. settings.py still says HOST <code>'db'</code>: the service name still works." Seen in the dry run: the tables are still there, because a recreated container keeps the old container's data. That ends with <code>docker compose down</code> (Lab step 6).</td></tr>
+      <tr><td style="padding:3px 8px">the log</td><td style="padding:3px 8px">"Gunicorn, not runserver."</td></tr>
     </table>
     <p>Gunicorn's first log lines: <code>Starting gunicorn 27.0.1</code>, <code>Listening at: http://0.0.0.0:8000</code>, <code>Booting worker with pid: 8</code> (that's a <b>worker</b>), <code>Reloader is on</code> (that's <code>--reload</code>).</p>
     <p><b>If it breaks:</b></p>
     <table style="border-collapse:collapse;font-size:18px;margin:8px 0">
       <tr><th style="text-align:left;padding:3px 8px">They see</th><th style="text-align:left;padding:3px 8px">Fix</th></tr>
       <tr><td style="padding:3px 8px"><code>port is already allocated</code></td><td style="padding:3px 8px">Something else holds 8000/5433 (another project's containers). <code>docker ps</code>, stop it, <code>up</code> again.</td></tr>
-      <tr><td style="padding:3px 8px"><code>Conflict. The container name "/postgres-container" is already in use</code></td><td style="padding:3px 8px">Old container from the template days: <code>docker rm -f postgres-container django-container</code>.</td></tr>
+      <tr><td style="padding:3px 8px"><code>Conflict. The container name "/postgres-container" is already in use</code></td><td style="padding:3px 8px">A leftover container with that name: <code>docker rm -f postgres-container django-container</code>.</td></tr>
       <tr><td style="padding:3px 8px">400 Bad Request</td><td style="padding:3px 8px">They typed <code>127.0.0.1</code>. ALLOWED_HOSTS is <code>['0.0.0.0','localhost']</code> → use <code>localhost</code>.</td></tr>
       <tr><td style="padding:3px 8px">Windows PowerShell curl errors</td><td style="padding:3px 8px">Use Git Bash, or Postman (POST, Body → raw JSON).</td></tr>
     </table>
@@ -610,14 +672,15 @@ DATABASES = {
         'ENGINE': 'django.db.backends.postgresql',
         'NAME': <b class="new">os.environ.get('POSTGRES_DB')</b>,
         'USER': <b class="new">os.environ.get('POSTGRES_USER')</b>,
-        <b class="new">'PASSWORD': os.environ.get('POSTGRES_PASSWORD')</b>,
-        'HOST': 'postgres-container',
+        'PASSWORD': <b class="new">os.environ.get('POSTGRES_PASSWORD')</b>,
+        'HOST': <b class="new">'postgres-container'</b>,  <span class="c"># was 'db'</span>
         'PORT': '5432',
     }
 }</pre>
 <pre class="term" style="font-size:19px;margin-top:12px"><span class="p">$</span> docker compose up -d
 <span class="o"> Container postgres-container Running
- Container django-container Recreated … Started</span></pre>
+ Container django-container Recreated … Started</span>
+<span class="c"># login again: still 404</span></pre>
     </div>
     <div>
       <span class="diff">Different from the curriculum</span>
@@ -626,13 +689,13 @@ DATABASES = {
 Did you forget to import 'os'?</span></pre>
       <p class="diffline" style="margin-top:8px">Gunicorn exits and <code>django-container</code> stops. Fix the line, then <code>docker compose up -d</code> again.</p>
       <div class="card blue tight">
-        <h3>HOST is the container name</h3>
-        <p>Not <code>localhost</code>. Port <b>5432</b>, the container's side.</p>
+        <h3>HOST: <code>'db'</code> → <code>'postgres-container'</code></h3>
+        <p>Both work on the Compose network: the service name or the container name. The curriculum uses the container name</p>
       </div>
     </div>
   </div>
   <aside class="notes">
-    <p class="plan"><b>The plan:</b> Everyone makes settings.py read the database values from the environment, then restarts. We add import os so it doesn't crash.</p>
+    <p class="plan"><b>The plan:</b> Everyone makes settings.py read the database values from the environment and use the container name as HOST, then restarts. Login is still 404. We add import os so it doesn't crash.</p>
     <p><b>** CODE ALONG, about 3 minutes. **</b></p>
     <div style="border:3px solid #e03131;background:#2a1215;border-radius:8px;padding:8px 14px;margin:10px 0">
       <p style="margin:0 0 6px"><b style="color:#ff6b6b">▶ RUN ON YOUR LAPTOP</b> · in <code>intro-full-stack-demo</code> · type it, or jump:</p>
@@ -645,8 +708,8 @@ docker compose ps</pre>
       <tr><th style="text-align:left;padding:3px 8px">Line</th><th style="text-align:left;padding:3px 8px">Say</th></tr>
       <tr><td style="padding:3px 8px"><code>import os</code></td><td style="padding:3px 8px">Python's module for the operating system, including its environment variables. <b>Different from the curriculum</b>: its snippet uses <code>os</code> but doesn't show the import.</td></tr>
       <tr><td style="padding:3px 8px"><code>os.environ.get('POSTGRES_DB')</code></td><td style="padding:3px 8px">Read the variable <code>env_file</code> put in the container. Missing → <code>None</code>.</td></tr>
-      <tr><td style="padding:3px 8px"><code>'PASSWORD'</code></td><td style="padding:3px 8px">The new key. This is the fix for "no password supplied".</td></tr>
-      <tr><td style="padding:3px 8px"><code>'HOST': 'postgres-container'</code></td><td style="padding:3px 8px">The container name. Key takeaway: <b>the database host is the container name, not localhost.</b></td></tr>
+      <tr><td style="padding:3px 8px"><code>'PASSWORD'</code></td><td style="padding:3px 8px">Was <code>'password'</code>, written in a file that goes to GitHub. Now it comes from <code>.env</code>.</td></tr>
+      <tr><td style="padding:3px 8px"><code>'HOST': 'postgres-container'</code></td><td style="padding:3px 8px">Was <code>'db'</code> (the service name). Now the container name from <code>container_name</code>. Both resolve on the Compose network. Never <code>localhost</code>: inside a container that's the container itself.</td></tr>
       <tr><td style="padding:3px 8px"><code>'PORT': '5432'</code></td><td style="padding:3px 8px">Inside the network = the <b>right</b> side of <code>5433:5432</code>.</td></tr>
     </table>
     <ul>
@@ -666,14 +729,12 @@ docker compose ps</pre>
 <section class="slide" data-seg="Your terminal: migrations" data-at="34">
   <span class="lab">YOUR TERMINAL · Lab step 6</span>
   <div class="cols wide-left">
-<pre class="term" style="font-size:18px"><span class="c"># login now: 500 · relation "user_app_appuser" does not exist</span>
+<pre class="term" style="font-size:18px"><span class="p">$</span> docker compose down
+<span class="p">$</span> docker compose up -d
+<span class="c"># login: </span><span class="e">500 · relation "user_app_appuser" does not exist</span>
 <span class="p">$</span> docker exec -it django-container bash
 <span class="p">root@71feccdde941:/app#</span> python manage.py makemigrations
-<span class="o">Migrations for 'task_app':
-  task_app/migrations/0001_initial.py
-  task_app/migrations/0002_initial.py
-Migrations for 'user_app':
-  user_app/migrations/0001_initial.py</span>
+<span class="o">No changes detected</span>                  <span class="c">← files made at the start of class</span>
 <span class="p">root@71feccdde941:/app#</span> python manage.py migrate
 <span class="o">  Applying contenttypes.0001_initial... OK
   …
@@ -687,25 +748,28 @@ Migrations for 'user_app':
       <p><code>docker exec</code> = run a command in a <b>running</b> container</p>
       <p><code>-it</code> = interactive + a terminal, so you can type in it</p>
       <p><code>bash</code> = the command: a shell. The prompt changes: you're inside</p>
-      <h3 style="margin-top:12px">Why by hand?</h3>
-      <p>Compose never runs migrations for you. That's on purpose: <b>you</b> manage the app's state</p>
-      <p>The new files appear in <b>your</b> <code>server/</code> folder (the volume)</p>
+      <h3 style="margin-top:12px">Why 500?</h3>
+      <p>The starter kept data in the <code>task_data</code> volume. The new file has none, so <code>down</code> threw the tables away</p>
     </div>
   </div>
-  <p class="bottomline">404 is good news: the table exists, Maria just hasn't signed up yet.</p>
+  <p class="bottomline">No named volume anymore: <code>down</code> = an empty database. <code>migrate</code> again.</p>
   <aside class="notes">
-    <p class="plan"><b>The plan:</b> Everyone steps inside the Django container and runs the migrations. Login changes from 500 to 404: the database works.</p>
-    <p><b>** HANDS-ON, about 3 minutes. **</b> First run the login curl once more: <b>500</b>, and <code>docker compose logs backend</code> shows <code>relation "user_app_appuser" does not exist</code>. "Connected now, but the tables don't exist."</p>
+    <p class="plan"><b>The plan:</b> Everyone runs docker compose down and up, sees login break with 500 because the database is now empty, then steps inside the Django container with the curriculum's docker exec and migrates. Login is back to 404.</p>
+    <p><b>** HANDS-ON, about 3 minutes. **</b> After <code>down</code> + <code>up -d</code>, run the login curl: <b>500</b>, and <code>docker compose logs backend</code> shows <code>relation "user_app_appuser" does not exist</code>. "In the Pokedex, <code>down</code> kept your data. This file has no named volume, so the database started empty."</p>
     <div style="border:3px solid #e03131;background:#2a1215;border-radius:8px;padding:8px 14px;margin:10px 0">
       <p style="margin:0 0 6px"><b style="color:#ff6b6b">▶ RUN ON YOUR LAPTOP</b> · in <code>intro-full-stack-demo</code></p>
-      <pre style="margin:0;font-size:15px;line-height:1.5;white-space:pre-wrap">docker exec -it django-container bash
+      <pre style="margin:0;font-size:15px;line-height:1.5;white-space:pre-wrap">docker compose down
+docker compose up -d
+curl -s -w " %{http_code}\n" -X POST http://localhost:8000/api/v1/users/login/ -H "Content-Type: application/json" -d '{"email":"maria@example.com","password":"pw"}'   # 500 (Django's error page)
+docker exec -it django-container bash
 python manage.py makemigrations
 python manage.py migrate
 exit
 curl -s -w " %{http_code}\n" -X POST http://localhost:8000/api/v1/users/login/ -H "Content-Type: application/json" -d '{"email":"maria@example.com","password":"pw"}'</pre>
     </div>
     <ul>
-      <li><b>If you jumped to <code>l1-2-env</code></b>: the migration files are already committed, so <code>makemigrations</code> says <code>No changes detected</code>. Fine, say so: "my files were made earlier." <code>migrate</code> still applies them.</li>
+      <li><code>makemigrations</code> says <code>No changes detected</code>: the files were made on slide 2 and are still in <code>server/</code> (the bind mount). Only the <b>tables</b> were lost. <code>migrate</code> builds them again. (Seen in the dry run.)</li>
+      <li><code>docker exec -it django-container bash</code> is the curriculum's way; <code>docker compose exec backend bash</code> does the same.</li>
       <li>"Within the Docker network": <code>manage.py</code> runs inside the container, so it reaches <code>postgres-container:5432</code>.</li>
       <li>Your prompt shows a different ID after <code>root@</code> (the container's ID). Same for students.</li>
       <li>Curriculum's rule: <b>"Containers are isolated environments: you must explicitly manage application state."</b></li>
