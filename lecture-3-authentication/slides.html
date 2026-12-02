@@ -382,9 +382,16 @@ export const api = axios.create({
     <p><b>** CODE ALONG, about 2 minutes. **</b> Three changes: the import, the word <code>async</code>, and the red line becomes the three green lines. <code>'/home/'</code> → <code>'/home'</code> (the curriculum's code).</p>
     <div style="border:3px solid #e03131;background:#2a1215;border-radius:8px;padding:8px 14px;margin:10px 0">
       <p style="margin:0 0 6px"><b style="color:#ff6b6b">▶ RUN ON YOUR LAPTOP</b> · in <code>intro-full-stack-demo</code></p>
-      <pre style="margin:0;font-size:15px;line-height:1.5;white-space:pre-wrap"># show l3-2-auth's AuthForm.jsx. To SEE the 401, put the old
-# CreateUser back for a minute (Gunicorn --reload picks it up):
-git show l2-2-compose-nginx:server/user_app/views.py &gt; server/user_app/views.py</pre>
+      <pre style="margin:0;font-size:15px;line-height:1.5;white-space:pre-wrap"># WHY: tag l3-2-auth already has this slide's AuthForm.jsx,
+# but it ALSO has the NEXT slide's fix (sign-up opened up).
+# So sign-up would just work, and you would NOT see the 401.
+
+# 1. Put the OLD views.py back for a minute (sign-up needs a token again):
+git show l2-2-compose-nginx:server/user_app/views.py &gt; server/user_app/views.py
+# 2. Nothing to restart: Gunicorn --reload restarts Django by itself.
+# 3. Browser: Create Account → alert [object Object], Network → create/ → 401
+
+# Undo: the next slide's  git reset --hard l3-2-auth  puts the fix back.</pre>
     </div>
     <table style="border-collapse:collapse;font-size:15px;margin:6px 0"><tr><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top;text-align:left">Code</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top;text-align:left">What it does</th></tr>
       <tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top;text-align:left"><code>async(e) =&gt;</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top;text-align:left">so we can <code>await</code> inside</td></tr>
