@@ -29,12 +29,22 @@ class AllMovies(UserView):
   alert(response.data)
   return []
 }`,
-      line: 'await api.get("movies/")',
-      hint: 'Same as getTasks: <code>api.get("…/")</code> with the path from urls.py after <code>api/v1/</code>. Don\'t forget <code>await</code>.',
+      task: 'write the axios call on the ✏️ line',
+      answer: `export const getMovies = async () => {
+  let response = await api.get("movies/")
+  if (response.status === 200) {
+    return response.data
+  }
+  alert(response.data)
+  return []
+}`,
+      hints: ['Same as getTasks: <code>api.get(…)</code>. Don\'t forget <code>await</code>.',
+        'The path is what comes after <code>api/v1/</code> in urls.py: <code>"movies/"</code> (with the slash).'],
     },
     create: {
       app: 'Recipe Box', icon: '🍲', blurb: 'Save a recipe. The page adds whatever createRecipe returns.',
       res: 'recipes', model: 'Recipe', field: 'name', fn: 'createRecipe', args: [[{ name: 'Tacos' }], [{ name: 'Pancakes' }]],
+      bad: [{ name: '' }], badOk: null, badText: 'a blank name (400)',
       seed: [{ id: 1, name: 'Pad Thai' }, { id: 2, name: 'Chili' }, { id: 3, name: 'Lentil Soup' }],
       django: `<span class="c"># urls.py</span>
 path("api/v1/recipes/", AllRecipes.as_view()),
@@ -49,21 +59,32 @@ class AllRecipes(UserView):
             ser.save()
             return Response(ser.data, status=201)
         return Response(ser.errors, status=400)`,
-      contract: 'POST recipes/ {name} → 201 {id, name, user}',
+      contract: 'POST recipes/ {name} → 201 {id, name, user} · bad data → 400',
+      task: 'write the whole body: the request <b>and</b> the status check',
       stub: `export const createRecipe = async (recipeObj) => {
-  let response = // ✏️ your axios call
+  // ✏️ 1. POST recipeObj to Django
+  // ✏️ 2. 201? return the new recipe
+  // ✏️ 3. anything else: alert Django's answer, return null
+}`,
+      answer: `export const createRecipe = async (recipeObj) => {
+  let response = await api.post("recipes/", recipeObj)
   if (response.status === 201) {
     return response.data
   }
   alert(response.data)
   return null
 }`,
-      line: 'await api.post("recipes/", recipeObj)',
-      hint: 'Like createTask: <code>api.post(path, data)</code>. The 2nd argument is the body: the object you were given.',
+      hints: ['Step 1 is like createTask: <code>let response = await api.post(path, body)</code>. The body is <code>recipeObj</code>.',
+        'Step 2: <code>if (response.status === 201) { return response.data }</code>',
+        'Step 3, after the if: <code>alert(response.data)</code> then <code>return null</code>. A hidden run sends a blank name, so Django says 400.'],
     },
     update: {
-      app: 'Road Trip Playlist', icon: '🎵', blurb: 'Rename a song. The page swaps in whatever updateSong returns.',
+      app: 'Road Trip Playlist', icon: '🎵', blurb: 'Rename a song. If updateSong returns a song, the page calls updateSongInList with it.',
       res: 'songs', model: 'Song', field: 'title', fn: 'updateSong', args: [[{ id: 2, title: 'Night Drive (Live)' }], [{ id: 3, title: 'Rainy Day (Acoustic)' }]],
+      bad: [{ id: 2, title: '' }], badOk: null, badText: 'a blank title (400)',
+      state: 'songs', setter: 'setSongs', stateFn: 'updateSongInList',
+      glue: (ret, args, g, seed) => { if (ret) g(ret) },
+      expect: (seed, args) => seed.map((s) => (s.id === args[0].id ? { ...s, title: args[0].title } : s)),
       seed: [{ id: 1, title: 'Morning Coffee' }, { id: 2, title: 'Night Drive' }, { id: 3, title: 'Rainy Day' }],
       django: `<span class="c"># urls.py</span>
 path("api/v1/songs/&lt;int:song_id&gt;/", ASong.as_view()),
@@ -77,21 +98,47 @@ class ASong(UserView):
             ser.save()
             return Response(ser.data)
         return Response(ser.errors, status=400)`,
-      contract: 'PUT songs/&lt;id&gt;/ {title} → 200 {id, title, user}',
-      stub: `export const updateSong = async (songObj) => {
-  let response = // ✏️ your axios call
+      contract: 'PUT songs/&lt;id&gt;/ {title} → 200 {id, title, user} · bad data → 400',
+      task: 'the request, the status check, <b>and</b> the page\'s state',
+      stub: `// utilities.jsx
+export const updateSong = async (songObj) => {
+  // ✏️ 1. PUT songObj to that song's URL
+  // ✏️ 2. 200? return the updated song
+  // ✏️ 3. anything else: alert Django's answer, return null
+}
+
+// HomePage.jsx (songs is the page's state)
+const updateSongInList = (editedSong) => {
+  // ✏️ 4. setSongs: the same list, with editedSong
+  //       swapped in (match by id)
+}`,
+      answer: `// utilities.jsx
+export const updateSong = async (songObj) => {
+  let response = await api.put(\`songs/\${songObj.id}/\`, songObj)
   if (response.status === 200) {
     return response.data
   }
   alert(response.data)
   return null
+}
+
+// HomePage.jsx (songs is the page's state)
+const updateSongInList = (editedSong) => {
+  setSongs(songs.map((song) =>
+    song.id === editedSong.id ? editedSong : song))
 }`,
-      line: 'await api.put(`songs/${songObj.id}/`, songObj)',
-      hint: 'Like updateTask: the id goes <b>in the URL</b> (backticks + <code>${songObj.id}</code>), the object goes in the body.',
+      hints: ['Steps 1–3 are createRecipe again, but <code>api.put</code> and status <b>200</b>.',
+        'The id goes <b>in the URL</b>: backticks and <code>\`songs/\${songObj.id}/\`</code>. The object is the body.',
+        'Step 4 is HomePage\'s updateTask: <code>setSongs(songs.map((song) => ( … )))</code>',
+        'Inside the map: <code>song.id === editedSong.id ? editedSong : song</code>'],
     },
     delete: {
-      app: 'Pet Adoption', icon: '🐾', blurb: 'A pet found a home. Remove it; the page drops it when deletePet returns true.',
+      app: 'Pet Adoption', icon: '🐾', blurb: 'A pet found a home. If deletePet returns true, the page calls removePetFromList with that pet.',
       res: 'pets', model: 'Pet', field: 'name', fn: 'deletePet', args: [[3], [1]],
+      bad: [99], badOk: false, badText: 'a pet that isn\'t there (500)',
+      state: 'pets', setter: 'setPets', stateFn: 'removePetFromList',
+      glue: (ret, args, g, seed) => { if (ret === true) g(clone(seed.find((p) => p.id === args[0]) || { id: args[0] })) },
+      expect: (seed, args) => seed.filter((p) => p.id !== args[0]),
       seed: [{ id: 1, name: 'Rex' }, { id: 2, name: 'Luna' }, { id: 3, name: 'Biscuit' }],
       django: `<span class="c"># urls.py</span>
 path("api/v1/pets/&lt;int:pet_id&gt;/", APet.as_view()),
@@ -103,14 +150,37 @@ class APet(UserView):
         message = f"{pet.name} has been deleted"
         pet.delete()
         return Response(message)`,
-      contract: 'DELETE pets/&lt;id&gt;/ → 200 "Biscuit has been deleted"',
-      stub: `export const deletePet = async (petId) => {
-  let response = // ✏️ your axios call
+      contract: 'DELETE pets/&lt;id&gt;/ → 200 "Biscuit has been deleted" · no such pet → 500',
+      task: 'both functions, from scratch',
+      stub: `// utilities.jsx
+// ✏️ DELETE the pet, alert Django's answer,
+//    return true only if Django said 200
+export const deletePet = async (petId) => {
+
+}
+
+// HomePage.jsx (pets is the page's state)
+// ✏️ setPets: every pet except gonePet
+const removePetFromList = (gonePet) => {
+
+}`,
+      answer: `// utilities.jsx
+export const deletePet = async (petId) => {
+  let response = await api.delete(\`pets/\${petId}/\`)
   alert(response.data)
   return response.status === 200
+}
+
+// HomePage.jsx (pets is the page's state)
+const removePetFromList = (gonePet) => {
+  setPets(pets.filter((pet) => (
+    pet.id !== gonePet.id
+  )))
 }`,
-      line: 'await api.delete(`pets/${petId}/`)',
-      hint: 'Like deleteTask: <code>api.delete(path)</code>, no body. The id goes in the URL with backticks.',
+      hints: ['deletePet is like deleteTask: <code>api.delete(path)</code>, no body. The id goes in the URL with backticks.',
+        'Then <code>alert(response.data)</code> and <code>return response.status === 200</code> (true or false).',
+        'removePetFromList is HomePage\'s rmTask: <code>setPets(pets.filter((pet) => ( … )))</code>',
+        'Keep every pet whose id is different: <code>pet.id !== gonePet.id</code>'],
     },
   }
 
@@ -192,24 +262,32 @@ class APet(UserView):
   const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor
   async function runOnce(lab, code, args) {
     const db = { rows: clone(lab.seed), next: lab.seed.length }
-    const log = [], alerts = []
+    const log = [], alerts = [], sets = []
     const { api, axios } = makeClients(lab, db, log)
     const src = code.replace(/^\s*import\s.*$/gm, '').replace(/\bexport\s+(const|let|function|async)/g, '$1')
+    const pick = (n) => (n ? `typeof ${n} === 'function' ? ${n} : undefined` : 'undefined')
+    const state = clone(lab.seed)
+    const params = ['api', 'axios', 'alert'], vals = [api, axios, (m) => alerts.push(m)]
+    if (lab.state) { params.push(lab.state, lab.setter); vals.push(state, (v) => sets.push({ v: clone(v), same: v === state })) }
     let fn
-    try { fn = new AsyncFunction('api', 'axios', 'alert', `${src}\n;return typeof ${lab.fn} === 'function' ? ${lab.fn} : undefined`)
-    } catch (e) { return { error: `${e.name}: ${e.message}`, log, alerts, db } }
-    let f
-    try { f = await fn(api, axios, (m) => alerts.push(m)) } catch (e) { return { error: `${e.name}: ${e.message}`, log, alerts, db } }
-    if (typeof f !== 'function') return { error: `There's no function called ${lab.fn}. Keep the first line as it was.`, log, alerts, db }
+    try { fn = new AsyncFunction(...params, `${src}\n;return { f: ${pick(lab.fn)}, g: ${pick(lab.stateFn)} }`)
+    } catch (e) { return { error: `${e.name}: ${e.message}`, log, alerts, db, sets } }
+    let fg
+    try { fg = await fn(...vals) } catch (e) { return { error: `${e.name}: ${e.message}`, log, alerts, db, sets } }
+    if (typeof fg.f !== 'function') return { error: `There's no function called ${lab.fn}. Keep its first line as it was.`, log, alerts, db, sets }
+    if (lab.stateFn && typeof fg.g !== 'function') return { error: `There's no function called ${lab.stateFn}. Keep its first line as it was.`, log, alerts, db, sets }
     let ret
     try {
-      ret = await Promise.race([f(...clone(args)), new Promise((_, no) => setTimeout(() => no(new Error('Your function never finished (3 s).')), 3000))])
-    } catch (e) { return { error: `${e.name || 'Error'}: ${e.message}`, log, alerts, db } }
-    return { ret, log, alerts, db }
+      ret = await Promise.race([fg.f(...clone(args)), new Promise((_, no) => setTimeout(() => no(new Error('Your function never finished (3 s).')), 3000))])
+    } catch (e) { return { error: `${e.name || 'Error'}: ${e.message}`, log, alerts, db, sets } }
+    if (lab.glue) {
+      try { lab.glue(ret, clone(args), fg.g, lab.seed) } catch (e) { return { ret, error: `In ${lab.stateFn}: ${e.name}: ${e.message}`, log, alerts, db, sets, stateErr: true } }
+    }
+    return { ret, log, alerts, db, sets }
   }
 
   // ---------- grading ----------
-  function grade(key, lab, r, r2, code) {
+  function grade(key, lab, r, r2, rb, code) {
     const req = r.log[0], C = []
     const add = (ok, text, why) => C.push({ ok, text, why })
     const want = { read: 'GET', create: 'POST', update: 'PUT', delete: 'DELETE' }[key]
@@ -235,7 +313,7 @@ class APet(UserView):
     }
     const okStatus = { read: 200, create: 201, update: 200, delete: 200 }[key]
     add(req.res.status === okStatus, `Django answers <b>${okStatus}</b>`, `Django answered ${req.res.status}.`)
-    if (r.error) { add(false, 'Your function finishes', r.error); return C }
+    if (r.error && !r.stateErr) { add(false, 'Your function finishes', r.error); return C }
     const noAwait = !/await\s+(api|axios)\s*\./.test(code) ? ' Missing <code>await</code>: without it, <code>response</code> is a Promise and <code>response.status</code> is undefined.' : ''
     if (key === 'read') {
       const ok = JSON.stringify(r.ret) === JSON.stringify(lab.seed)
@@ -252,13 +330,39 @@ class APet(UserView):
       const v2 = key === 'create' || key === 'update' ? req2?.data?.[lab.field] === a2[lab.field] : true
       add(!!req2 && req2.path === p2 && v2, 'Works for any input (not hard-coded)', `Run again with <code>${esc(show(a2))}</code>: it sent ${req2 ? `<code>${esc(req2.method)} ${esc(req2.path)}</code>${req2.data !== undefined ? ' ' + esc(show(req2.data)) : ''}` : 'nothing'}. Use the parameter, not a fixed value.`)
     }
+    // Level 2+: Django says no (hidden run with bad input)
+    if (rb) {
+      const q = rb.log[0], st = q ? q.res.status : '?'
+      const okRet = rb.ret === lab.badOk && !rb.error
+      const alerted = rb.alerts.length > 0
+      let why = `Hidden run with ${lab.badText}: Django answered <b>${st}</b>. `
+      if (rb.error) why += `Your function crashed: <code>${esc(rb.error)}</code>. Check <code>response.status</code> before you use the data.`
+      else if (!okRet) why += `Your function returned <code>${esc(show(rb.ret)?.slice(0, 80))}</code>; it should return <code>${show(lab.badOk)}</code>.` + (lab.badOk === null ? ' Only return the data when the status is the good one.' : ' Return <code>response.status === 200</code>.')
+      else why += 'Show the user why: <code>alert(response.data)</code>.'
+      add(okRet && alerted, `When Django says no: alert + <code>${show(lab.badOk)}</code>`, why)
+    }
+    // Level 3+: the page's state
+    if (lab.state && !r.error) {
+      const exp = lab.expect(lab.seed, lab.args[0]), exp2 = r2 && lab.expect(lab.seed, lab.args[1])
+      const flat = (a) => JSON.stringify((a || []).map((x) => [x && x.id, x && x[lab.field]]))
+      const last = r.sets[r.sets.length - 1], last2 = r2 && r2.sets[r2.sets.length - 1]
+      let ok = false, why = ''
+      if (r.stateErr) why = esc(r.error)
+      else if (!last) why = `The page didn't change: call <code>${lab.setter}(…)</code> inside ${lab.stateFn}.`
+      else if (last.same) why = `That's the same array React already has, so React won't redraw. Make a <b>new</b> one with <code>.${lab.res === 'pets' ? 'filter' : 'map'}</code>.`
+      else if (!Array.isArray(last.v)) why = `${lab.setter} got <code>${esc(show(last.v)?.slice(0, 80))}</code>, not a list.`
+      else if (flat(last.v) !== flat(exp)) why = `${lab.setter} got <code>${esc(show(last.v.map((x) => x && x[lab.field])))}</code>. Expected <code>${esc(show(exp.map((x) => x[lab.field])))}</code>.`
+      else if (r2 && (!last2 || flat(last2.v) !== flat(exp2))) why = `Hidden run with <code>${esc(show(lab.args[1][0]))}</code>: ${lab.setter} got <code>${esc(show(last2 ? last2.v.map((x) => x && x[lab.field]) : 'nothing'))}</code>. Match by id, not a fixed one.`
+      else ok = true
+      add(ok, `The page updates (<code>${lab.setter}</code>)`, why)
+    }
     return C
   }
 
   // ---------- UI ----------
   document.querySelectorAll('.crudlab').forEach((root) => {
     const key = root.dataset.lab, lab = LABS[key]
-    const store = 'crudlab:' + key
+    const store = 'crudlab2:' + key
     let saved = null
     try { saved = localStorage.getItem(store) } catch {}
     root.innerHTML = `
@@ -268,9 +372,9 @@ class APet(UserView):
         <pre class="cl-dj">${lab.django}</pre>
       </div>
       <div class="cl-right">
-        <p class="cl-lbl">client/src/utilities.jsx <span>write the axios call on the ✏️ line</span></p>
+        <p class="cl-lbl">${lab.state ? 'your code' : 'client/src/utilities.jsx'} <span>${lab.task}</span></p>
         <textarea class="cl-code" spellcheck="false" autocomplete="off" autocapitalize="off"></textarea>
-        <div class="cl-btns"><button class="cl-run">▶ Run</button><button class="cl-hint">Hint</button><button class="cl-reset">Reset</button><button class="cl-ans" title="instructor: fill in the answer">Answer</button></div>
+        <div class="cl-btns"><button class="cl-run">▶ Run</button><button class="cl-hint">Hint 1/${lab.hints.length}</button><button class="cl-reset">Reset</button><button class="cl-ans" title="instructor: fill in the answer">Answer</button></div>
         <div class="cl-out"><span class="cl-muted">Press Run: the request goes to a fake Django that answers exactly like ours.</span></div>
         <div class="cl-result"></div>
       </div>`
@@ -290,12 +394,20 @@ class APet(UserView):
       if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); run() }
     })
     ta.addEventListener('input', save)
-    $('.cl-hint').onclick = () => { out.innerHTML = `<div class="cl-hinttxt">💡 ${lab.hint}</div>` }
+    let hintN = 0
+    const hintBtn = $('.cl-hint')
+    hintBtn.onclick = () => {
+      const n = Math.min(hintN, lab.hints.length - 1)
+      out.innerHTML = lab.hints.slice(0, n + 1).map((h, i) => `<div class="cl-hinttxt">💡 ${i + 1}. ${h}</div>`).join('')
+      hintN = n + 1
+      hintBtn.textContent = hintN < lab.hints.length ? `Hint ${hintN + 1}/${lab.hints.length}` : 'Hints'
+    }
     $('.cl-reset').onclick = () => { ta.value = lab.stub; save(); out.innerHTML = '<span class="cl-muted">Reset. The fake database is back to the start.</span>'; result.innerHTML = ''; result.className = 'cl-result'; initial() }
-    $('.cl-ans').onclick = () => { ta.value = lab.stub.replace('// ✏️ your axios call', lab.line); save() }
+    $('.cl-ans').onclick = () => { ta.value = lab.answer; save() }
     async function run() {
       const r = await runOnce(lab, ta.value, lab.args[0])
       const r2 = lab.args[1] ? await runOnce(lab, ta.value, lab.args[1]) : null
+      const rb = lab.bad ? await runOnce(lab, ta.value, lab.bad) : null
       let html = ''
       for (const q of r.log) {
         html += `<div class="cl-req">→ <b>${q.method}</b> ${esc(q.path)}${q.data !== undefined ? ` <span class="cl-body">${esc(show(q.data))}</span>` : ''}${q.headers.Authorization ? ' <span class="cl-tok">🔑 token</span>' : ' <span class="cl-notok">no token</span>'}</div>`
@@ -303,22 +415,24 @@ class APet(UserView):
         html += `<div class="cl-res s${String(q.res.status)[0]}">← <b>${q.res.status}</b> ${esc(d.length > 190 ? d.slice(0, 190) + '…' : d)}${q.res.note ? ` <span class="cl-muted">(${q.res.note})</span>` : ''}</div>`
       }
       for (const a of r.alerts) html += `<div class="cl-alert">alert: ${esc(show(a))}</div>`
-      if (r.error) html += `<div class="cl-err">${esc(r.error)}</div>`
+      for (const st of r.sets || []) html += `<div class="cl-set">${lab.setter}(${esc(show(Array.isArray(st.v) ? st.v.map((x) => x && x[lab.field]) : st.v)?.slice(0, 120))})</div>`
+      if (r.error && !r.stateErr) html += `<div class="cl-err">${esc(r.error)}</div>`
       else html += `<div class="cl-ret">${lab.fn}(${esc(lab.args[0].map(show).join(', '))}) returned <code>${esc(show(r.ret instanceof Promise ? 'a Promise' : r.ret)?.slice(0, 140))}</code></div>`
       out.innerHTML = html || '<span class="cl-muted">No request was sent.</span>'
       // the fake page reacts the way our React code would
-      if (!r.error) {
+      if (!r.error || r.stateErr) {
+        const lastSet = r.sets && r.sets[r.sets.length - 1], shown = lastSet && Array.isArray(lastSet.v) ? lastSet.v : lab.seed
         if (key === 'read') Array.isArray(r.ret) && r.ret.length ? drawList(r.ret) : (list.innerHTML = `<li class="cl-empty">The page got ${esc(show(r.ret)?.slice(0, 40))}: nothing to show</li>`)
         if (key === 'create') drawList(r.ret && r.ret.id ? [...lab.seed, r.ret] : lab.seed, r.ret && r.ret.id)
-        if (key === 'update') drawList(lab.seed.map((s) => (r.ret && r.ret.id === s.id ? r.ret : s)), r.ret && r.ret.id)
-        if (key === 'delete') { const gone = lab.seed.find((s) => s.id === lab.args[0][0]); drawList(r.ret === true ? r.db.rows : lab.seed, null, r.ret === true && gone ? gone[lab.field] : null) }
+        if (key === 'update') drawList(shown.filter((x) => x && typeof x === 'object'), lastSet && r.ret && r.ret.id)
+        if (key === 'delete') { const rows = shown.filter((x) => x && typeof x === 'object'), gone = lab.seed.filter((p) => !rows.some((x) => x.id === p.id)); drawList(rows, null, gone.map((g) => g[lab.field]).join(', ') || null) }
       }
-      const checks = grade(key, lab, r, r2, ta.value)
+      const checks = grade(key, lab, r, r2, rb, ta.value)
       const allOk = checks.length && checks.every((c) => c.ok)
       const first = checks.find((c) => !c.ok)
       result.className = 'cl-result ' + (allOk ? 'ok' : 'no')
       result.innerHTML = `<div class="cl-checks">${checks.map((c) => `<span class="${c.ok ? 'y' : 'n'}">${c.ok ? '✔' : '✘'} ${c.text}</span>`).join('')}</div>` +
-        (allOk ? '<div class="cl-big">✔ It works! Django said yes and the page updated.</div>' : `<div class="cl-why">Not yet: ${first.why}</div>`)
+        (allOk ? `<div class="cl-big">✔ It works!${lab.bad ? ' Yes and no answers both handled.' : ' Django said yes and the page updated.'}</div>` : `<div class="cl-why">Not yet: ${first.why}</div>`)
     }
     $('.cl-run').onclick = run
   })
