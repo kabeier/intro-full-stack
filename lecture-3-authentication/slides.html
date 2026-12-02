@@ -253,7 +253,9 @@ export const api = axios.create({
   });
   if (response.status === 201 || response.status === 200) {
     let { email, token } = response.data;
-    // Store the token securely (e.g., in localStorage or HttpOnly cookies)
+    // localStorage keeps the token after a refresh.
+    // NOT secure: any JS on the page can read it.
+    // (An HttpOnly cookie is safer.)
     localStorage.setItem("token", token);
     api.defaults.headers.common["Authorization"] = `Token ${token}`;
     return email;
@@ -333,7 +335,8 @@ export const api = axios.create({
     <p><b>** LIVE, about 2 minutes. **</b> DevTools → <b>Application</b> → Local Storage → <code>http://localhost</code> (empty now). Type the three Console lines; watch the row appear in the Application tab and vanish.</p>
     <ul>
       <li>The curriculum lists 10 points; these are the five that matter today. The others: about 5–10 MB per site; the API is <b>synchronous</b>; no built-in change events; plan a fallback.</li>
-      <li><b>XSS</b> = cross-site scripting: someone gets their JavaScript to run on your page. That script could read the token. The curriculum's code comment mentions the safer option: <b>HttpOnly cookies</b> (JavaScript can't read them). Name only.</li>
+      <li><b>XSS</b> = cross-site scripting: someone gets their JavaScript to run on your page. That script could read the token. The safer option is an <b>HttpOnly cookie</b> (JavaScript can't read it). Name only.</li>
+      <li><b style="color:#ffd43b">Different from the curriculum</b>: its code comment says "Store the token securely (e.g., in localStorage…)". localStorage isn't secure, so our comment (slide 6) says so.</li>
       <li>"Strings only": the token is already a string. Objects would need <code>JSON.stringify</code>.</li>
     </ul>
   </aside>

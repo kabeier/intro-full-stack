@@ -187,7 +187,9 @@ export default App</code></pre><button type="button" class="copy">Copy</button><
   });
   if (response.status === 201 || response.status === 200) {
     let { email, token } = response.data;
-    // Store the token securely (e.g., in localStorage or HttpOnly cookies)
+    // localStorage keeps the token after a refresh.
+    // NOT secure: any JS on the page can read it.
+    // (An HttpOnly cookie is safer.)
     localStorage.setItem("token", token);
     api.defaults.headers.common["Authorization"] = `Token ${token}`;
     return email;
