@@ -293,7 +293,7 @@ export const api = axios.create({
 </section>
 
 <section class="slide diagram" data-seg="Handling authentication" data-at="13">
-  <img src="../diagrams/FW3-01-token-trip.png" alt="The token's round trip. Maria signs up once; after that, the token in every request says who she is. On the left, React in the browser holds localStorage token and the api headers Authorization. On the right, Django: TokenAuthentication finds the user, IsAuthenticated answers 401 with no token. Step 1: POST users/create/ with email and password, back comes 201 with token and email. Step 2: save it with localStorage.setItem token and api.defaults.headers.common Authorization. Step 3: GET tasks/ with the header Authorization: Token 1a2b..., back comes 200 with only Maria's tasks. Along the bottom: log out, POST users/logout/ deletes the token in the database, then React removes it from localStorage and the header.">
+  <img src="../diagrams/FW3-01-token-trip.png" alt="The token's round trip. Maria signs up once; after that, the token in every request says who she is. On the left, React in the browser holds localStorage token and the api headers Authorization. On the right, Django: TokenAuthentication finds the user, IsAuthenticated answers 401 with no token. Step 1: POST users/create/ with email and password, back comes 201 with token and email. Step 2: save it with localStorage.setItem token and api.defaults.headers.common Authorization. Step 3: GET tasks/ with the header Authorization: Token 1a2b..., back comes 200 with only Maria's tasks. Step 4, along the bottom: later, Maria clicks Log Out, its own button and its own request. POST users/logout/ makes Django delete her token from the database, then React removes it from localStorage and the header.">
   <div class="src">diagrams/FW3-01-token-trip.tldr</div>
   <aside class="notes">
     <p class="plan"><b>The plan:</b> A picture of the token's round trip: sign up once, save the token, send it with every request.</p>
@@ -302,7 +302,7 @@ export const api = axios.create({
       <li><b>Box 1</b>: the request <code>userAuth</code> sends. Django makes the user <b>and</b> a token, sends both back.</li>
       <li><b>Box 2</b>: the two lines we just typed: the token goes into localStorage and into the header.</li>
       <li><b>Box 3</b>: every later request (tasks are the next lecture) carries it. Django's <code>TokenAuthentication</code> looks up which user owns it.</li>
-      <li><b>Bottom bar</b>: log out = Django deletes the token, React forgets it. We write that in 15 minutes.</li>
+      <li><b>Box 4 (purple, bottom)</b>: a separate, later step: the Log Out button sends its own request, <code>POST users/logout/</code>. Django deletes the token, React forgets it. Signing up does <b>not</b> do this. We write it in 15 minutes.</li>
     </ul>
     <p>Say: "The token is a <b>key card</b>. Django keeps the list of valid cards in the database."</p>
   </aside>
