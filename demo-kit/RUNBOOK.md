@@ -175,11 +175,11 @@ Tabs: deck, Lab 2, `activity-who-answers/`, VS Code on the demo folder, a browse
 | 2 (1) | terminal + browser | `docker compose up -d`; `npm run watcher`; fake login with any email | "You MUST run the watcher. Nginx only serves client/dist." |
 | 3 (3) | VS Code | package.json, pages/, user_app/urls.py | "users/create/ needs a token... remember that." |
 | 4 (5) | VS Code → Console | `git reset --hard l3-1-test-connection`, refresh, expand the logged object | "Same origin, so no CORS. Nginx forwards /api/." |
-| 5 (8) | utilities.jsx | `git reset --hard l3-2-auth`, show the api block | "We add validateStatus: axios throws on 4xx/5xx." |
+| 5 (8) | utilities.jsx | `git reset --hard l3-2-auth-form`, show the api block | "We add validateStatus: axios throws on 4xx/5xx." |
 | 6 (11) | utilities.jsx | show userAuth | "The token goes two places: localStorage + header." |
 | 7 (13) | diagram | boxes 1-2-3, then the bottom bar | "The token is a key card." |
 | 8 (14) | Console + Application | setItem / getItem / removeItem("hi") | "Survives a refresh. XSS: never store secrets." |
-| 9 (16) | AuthForm.jsx → browser | `git show l2-2-compose-nginx:server/user_app/views.py > server/user_app/views.py`; Create Account → `[object Object]`; Network create/ → 401 | "Why 401? Next slide." |
+| 9 (16) | AuthForm.jsx → browser | (already in `l3-2-auth-form`) Create Account → `[object Object]`; Network create/ → 401 | "Why 401? Next slide." |
 | 10 (18) | views.py → browser | `git reset --hard l3-2-auth`; sign up maria@example.com → /home; Application → token; F5 → email gone | "Open view vs authenticated view." |
 | 11 (22) | deck | NEW: loaders, what / when / read it / why (useEffect bounces to / and back; a loader doesn't) | "useEffect runs after the first draw. A loader runs before it." |
 | 12 (25) | diagram | left to right | "The loader asks Django 'who is this?' first." |

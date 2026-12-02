@@ -225,9 +225,10 @@ export const api = axios.create({
     <p><b>** CODE ALONG, about 3 minutes. **</b> New file <code>client/src/utilities.jsx</code>, then change two lines in App.jsx.</p>
     <div style="border:3px solid #e03131;background:#2a1215;border-radius:8px;padding:8px 14px;margin:10px 0">
       <p style="margin:0 0 6px"><b style="color:#ff6b6b">▶ RUN ON YOUR LAPTOP</b> · in <code>intro-full-stack-demo</code></p>
-      <pre style="margin:0;font-size:15px;line-height:1.5;white-space:pre-wrap">git reset --hard l3-2-auth
-# (this tag also has userAuth, AuthForm and the views.py fix:
-#  scroll only to the parts on each slide)</pre>
+      <pre style="margin:0;font-size:15px;line-height:1.5;white-space:pre-wrap">git reset --hard l3-2-auth-form
+# (this tag also has userAuth (slide 6) and the AuthForm change
+#  (slide 9): scroll only to the parts on each slide.
+#  views.py is NOT changed yet, so sign-up still gives 401)</pre>
     </div>
     <table style="border-collapse:collapse;font-size:15px;margin:6px 0"><tr><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top;text-align:left">Code</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top;text-align:left">What it does</th></tr>
       <tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top;text-align:left"><code>axios.create({…})</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top;text-align:left">a copy of axios with our settings. We <code>export</code> it as <code>api</code></td></tr>
@@ -278,7 +279,7 @@ export const api = axios.create({
     <p><b>** CODE ALONG, about 2 minutes. **</b> Add below <code>api</code> in utilities.jsx. Nothing calls it yet (next-but-one slide).</p>
     <div style="border:3px solid #e03131;background:#2a1215;border-radius:8px;padding:8px 14px;margin:10px 0">
       <p style="margin:0 0 6px"><b style="color:#ff6b6b">▶ RUN ON YOUR LAPTOP</b> · in <code>intro-full-stack-demo</code></p>
-      <pre style="margin:0;font-size:15px;line-height:1.5;white-space:pre-wrap"># already in l3-2-auth: just show utilities.jsx</pre>
+      <pre style="margin:0;font-size:15px;line-height:1.5;white-space:pre-wrap"># already in l3-2-auth-form: just show utilities.jsx</pre>
     </div>
     <table style="border-collapse:collapse;font-size:15px;margin:6px 0"><tr><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top;text-align:left">Code</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top;text-align:left">What it does</th></tr>
       <tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top;text-align:left"><code>create ? "users/create/" : "users/login/"</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top;text-align:left">the form's checkbox picks the endpoint: sign up or log in</td></tr>
@@ -382,18 +383,9 @@ export const api = axios.create({
     <p><b>** CODE ALONG, about 2 minutes. **</b> Three changes: the import, the word <code>async</code>, and the red line becomes the three green lines. <code>'/home/'</code> → <code>'/home'</code> (the curriculum's code).</p>
     <div style="border:3px solid #e03131;background:#2a1215;border-radius:8px;padding:8px 14px;margin:10px 0">
       <p style="margin:0 0 6px"><b style="color:#ff6b6b">▶ RUN ON YOUR LAPTOP</b> · in <code>intro-full-stack-demo</code></p>
-      <pre style="margin:0;font-size:15px;line-height:1.5;white-space:pre-wrap"># TYPING ALONG? (your AuthForm.jsx doesn't call userAuth yet)
-#   Type the 3 changes on the slide, save. The watcher rebuilds.
-#   Refresh, Create Account → alert [object Object],
-#   Network → create/ → 401. Nothing else to do: your
-#   views.py still has the old CreateUser, so the 401 is real.
-
-# USED THE TAG on slide 5 (AuthForm.jsx already done)?
-#   l3-2-auth also has NEXT slide's views.py fix, so sign-up
-#   would just work. Put the old views.py back for a minute:
-git show l2-2-compose-nginx:server/user_app/views.py &gt; server/user_app/views.py
-#   (Gunicorn --reload restarts Django; then Create Account → 401)
-#   Next slide's  git reset --hard l3-2-auth  puts the fix back.</pre>
+      <pre style="margin:0;font-size:15px;line-height:1.5;white-space:pre-wrap"># already in l3-2-auth-form: just show AuthForm.jsx
+# views.py still asks sign-up for a token, so:
+# Create Account → alert [object Object], Network → create/ → 401</pre>
     </div>
     <table style="border-collapse:collapse;font-size:15px;margin:6px 0"><tr><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top;text-align:left">Code</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top;text-align:left">What it does</th></tr>
       <tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top;text-align:left"><code>async(e) =&gt;</code></td><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top;text-align:left">so we can <code>await</code> inside</td></tr>
@@ -440,7 +432,7 @@ class LogIn(APIView):
     <p><b>** CODE ALONG, about 4 minutes. **</b></p>
     <div style="border:3px solid #e03131;background:#2a1215;border-radius:8px;padding:8px 14px;margin:10px 0">
       <p style="margin:0 0 6px"><b style="color:#ff6b6b">▶ RUN ON YOUR LAPTOP</b> · in <code>intro-full-stack-demo</code></p>
-      <pre style="margin:0;font-size:15px;line-height:1.5;white-space:pre-wrap">git reset --hard l3-2-auth      # puts the opened CreateUser back
+      <pre style="margin:0;font-size:15px;line-height:1.5;white-space:pre-wrap">git reset --hard l3-2-auth      # the views.py fix: CreateUser opened
 # then in the browser: Create Account, maria@example.com / pw123</pre>
     </div>
     <table style="border-collapse:collapse;font-size:15px;margin:6px 0"><tr><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top;text-align:left">View</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top;text-align:left">authentication / permission</th><th style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top;text-align:left">No token →</th></tr>
