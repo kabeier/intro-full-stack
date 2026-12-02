@@ -472,10 +472,10 @@ class LogIn(APIView):
     <div>
       <div class="card red tight">
         <h3>F5 on /home with <code>useEffect</code></h3>
-        <p>1. App draws: <code>user = null</code></p>
+        <p>1. App draws: <code>user = null</code> → "Welcome :" (what you just saw)</p>
         <p>2. useEffect asks Django</p>
-        <p>3. "No user" → jumps to <b>/</b> (login page)</p>
-        <p>4. Answer arrives → back to <b>/home</b></p>
+        <p>3. Answer arrives → App draws <b>again</b>, with Maria</p>
+        <p><b>Later today</b> we add "no user → go to /". Then step 1 jumps to the login page, and step 3 jumps back.</p>
       </div>
       <div class="card green tight" style="margin-top:14px">
         <h3>F5 on /home with a <b>loader</b></h3>
@@ -494,7 +494,7 @@ class LogIn(APIView):
       <tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>When</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a">"Before React draws that route, the router calls the loader. If it's async, the router <b>waits</b> for the answer. Every page load: typing the URL, F5, or navigating to it."</td></tr>
       <tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>Read it</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a">"Whatever the loader <code>return</code>s, the component gets with <code>useLoaderData()</code>. No props, no state needed to pass it."</td></tr>
       <tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>Needs</b></td><td style="padding:4px 10px;border-bottom:1px solid #34405a">"Loaders only work with a <b>data router</b>: <code>createBrowserRouter</code> in router.jsx, <code>&lt;RouterProvider&gt;</code> in main.jsx. Our project already has both."</td></tr>
-      <tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>Why</b> (cards)</td><td style="padding:4px 10px;border-bottom:1px solid #34405a">"Why not useEffect, like we've always done? useEffect runs <b>after</b> React draws. So on a refresh App first draws with nobody logged in, our user-flow code sends you to the login page, and a moment later the answer comes back and sends you home again. A loader gets the answer <b>first</b>, so App draws once, with Maria."</td></tr>
+      <tr><td style="padding:4px 10px;border-bottom:1px solid #34405a;vertical-align:top"><b>Why</b> (cards)</td><td style="padding:4px 10px;border-bottom:1px solid #34405a">"Why not useEffect, like we've always done? useEffect runs <b>after</b> React draws. So on a refresh App first draws with nobody logged in. Right now that just means a blank "Welcome :" for a moment (you saw the empty version on the last slide). At the end of today we add 'no user → go to the login page'. With useEffect, that rule would fire on the blank first draw: you'd flash to the login page, then the answer comes back and sends you home again. A loader gets the answer <b>first</b>, so App draws once, with Maria."</td></tr>
     </table>
     <p><b>Tested</b> (copy of l3-5, F5 on /home while logged in, browser console + navigation log):</p>
     <ul>
