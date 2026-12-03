@@ -527,6 +527,7 @@ cat docker-compose.yml</pre>
       <li>Point at the blue card: "The <code>task_data</code> volume stays, same as the Pokedex, so <code>down</code> never throws your users and tasks away."</li>
     </ul>
     <p>Don't explain each key yet: the next slide does. Say: "Same two services. Gone: <code>build: ./db</code> and the healthcheck. Kept: the <code>task_data</code> volume. New: <code>image</code>, <code>container_name</code>, <code>command</code>." The password is still written here for now; it moves to <code>.env</code> in a few minutes.</p>
+    <p><b>If asked "why no healthcheck?":</b> "<code>depends_on</code> only waits for the container to start, not for Postgres to be ready. That's fine for us because Django connects on the first request, not at startup. If we ran migrate on startup, we'd bring the healthcheck back." (A curl in the first second or two after <code>up</code> can get a 500 "connection refused"; run it again.)</p>
     <p><b>YAML tip:</b> indentation is the structure. A tab or a wrong indent = Compose error "yaml: line N".</p>
   </aside>
 </section>
